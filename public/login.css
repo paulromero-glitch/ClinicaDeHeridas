@@ -1,1 +1,238 @@
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#102b48;font:15px/1.5 system-ui,sans-serif;color:#1b2d43;padding:20px}main{width:min(420px,100%);background:white;border-radius:18px;padding:32px;box-shadow:0 12px 50px #0003}img{display:block;width:85px;height:90px;object-fit:contain;margin:auto}h1,p{text-align:center}h1{font-size:24px;margin-bottom:0}p{color:#64758b}label{display:block;font-weight:600;margin:15px 0 6px}input,button{width:100%;padding:12px;border-radius:8px;font:inherit}input{border:1px solid #dbe4ee}button{border:0;background:#2682d8;color:white;font-weight:700;margin-top:16px;cursor:pointer}button:disabled{opacity:.6}#resend{background:#eaf2fa;color:#245781}[hidden]{display:none!important}#message{font-size:13px}
+
+/* ========================================
+   01. CONFIGURACIÓN GENERAL
+======================================== */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    background: #102b48;
+    font: 15px/1.5 system-ui, sans-serif;
+    color: #1b2d43;
+    padding: 20px;
+}
+
+/* ========================================
+   02. CONTENEDOR DEL LOGIN
+======================================== */
+
+main {
+    width: min(420px, 100%);
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 32px;
+    box-shadow: 0 12px 50px #0003;
+}
+
+/* ========================================
+   03. LOGO INSTITUCIONAL HUN
+======================================== */
+
+img {
+    display: block;
+    width: 160px;
+    max-width: 100%;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto 20px;
+}
+
+/* ========================================
+   04. TÍTULOS Y DESCRIPCIONES
+======================================== */
+
+h1,
+p {
+    text-align: center;
+}
+
+h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 8px;
+    color: #102b48;
+}
+
+p {
+    color: #64758b;
+    margin: 10px 0 18px;
+}
+
+/* ========================================
+   05. ETIQUETAS DEL FORMULARIO
+======================================== */
+
+label {
+    display: block;
+    font-weight: 600;
+    margin: 15px 0 6px;
+    color: #1b2d43;
+}
+
+/* ========================================
+   06. CAMPOS DE ENTRADA
+======================================== */
+
+input,
+button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    font: inherit;
+}
+
+input {
+    min-height: 46px;
+    border: 1px solid #dbe4ee;
+    background: #ffffff;
+    color: #1b2d43;
+    outline: none;
+    transition: border-color .2s ease,
+                box-shadow .2s ease;
+}
+
+input:focus {
+    border-color: #2682d8;
+    box-shadow: 0 0 0 3px #2682d815;
+}
+
+input::placeholder {
+    color: #94a3b8;
+}
+
+/* ========================================
+   07. BOTÓN PRINCIPAL
+======================================== */
+
+button {
+    border: 0;
+    background: #2682d8;
+    color: #ffffff;
+    font-weight: 700;
+    margin-top: 16px;
+    min-height: 46px;
+    cursor: pointer;
+    transition: background .2s ease,
+                box-shadow .2s ease;
+}
+
+button:hover:not(:disabled) {
+    background: #1d70bf;
+    box-shadow: 0 4px 12px #2682d825;
+}
+
+button:active:not(:disabled) {
+    background: #195fa3;
+}
+
+button:focus-visible {
+    outline: 2px solid #2682d8;
+    outline-offset: 3px;
+}
+
+button:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* ========================================
+   08. BOTÓN REENVIAR CÓDIGO
+======================================== */
+
+#resend {
+    background: #eaf2fa;
+    color: #245781;
+    margin-top: 10px;
+}
+
+#resend:hover:not(:disabled) {
+    background: #dceaf6;
+}
+
+/* ========================================
+   09. MENSAJES DE VERIFICACIÓN
+======================================== */
+
+#message {
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    margin-top: 16px;
+}
+
+#message:empty {
+    display: none;
+}
+
+/* ========================================
+   10. CONTROL DE ELEMENTOS OCULTOS
+======================================== */
+
+[hidden] {
+    display: none !important;
+}
+
+/* ========================================
+   11. DISEÑO RESPONSIVE
+======================================== */
+
+@media (max-width: 480px) {
+
+    body {
+        padding: 16px;
+    }
+
+    main {
+        padding: 26px;
+        border-radius: 16px;
+    }
+
+    img {
+        width: 150px;
+        margin-bottom: 18px;
+    }
+
+    h1 {
+        font-size: 22px;
+    }
+
+    input,
+    button {
+        font-size: 16px;
+    }
+
+}
+
+@media (max-width: 360px) {
+
+    main {
+        padding: 20px;
+    }
+
+    img {
+        width: 135px;
+    }
+
+}
+
+/* ========================================
+   12. ACCESIBILIDAD
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}
