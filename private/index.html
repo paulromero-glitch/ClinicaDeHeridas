@@ -13,184 +13,335 @@
 
     <title>Clínica de Heridas | PE-ID-01</title>
 
-    <link rel="icon" type="image/png" href="/logo.png">
+    <link
+        rel="icon"
+        type="image/png"
+        href="/public/Logo hun.png"
+    >
 
     <link rel="stylesheet" href="./styles.css">
 
-    <!-- Ajustes específicos del dashboard -->
-
     <style>
 
+        /* ========================================
+           01. FILTROS DEL DASHBOARD
+        ======================================== */
+
         .filters {
-
             display: grid;
-
             grid-template-columns:
                 repeat(auto-fit, minmax(175px, 1fr));
-
             align-items: end;
-
             gap: 14px;
-
         }
 
         .filters label {
-
             min-width: 0;
-
         }
 
         .filters select,
         .filters input {
-
             width: 100%;
-
             min-width: 0;
-
             box-sizing: border-box;
-
         }
 
         .filters select:disabled {
-
             background: #eef3f7;
-
             color: #38536b;
-
             opacity: 1;
-
             font-weight: 600;
-
             cursor: not-allowed;
-
             border-color: #dbe4ec;
-
         }
 
         .filter-fixed-note {
-
             display: block;
-
             font-size: 10px;
-
             color: #748598;
-
             margin-top: 5px;
-
             font-weight: 400;
-
         }
 
         .filter-fixed {
-
             align-self: start;
-
         }
 
         .filters .reset {
-
             min-height: 40px;
-
         }
 
+        /* ========================================
+           02. INDICADORES PRINCIPALES
+        ======================================== */
+
         .kpis {
-
             display: grid;
-
             grid-template-columns:
                 repeat(2, minmax(0, 1fr));
-
             gap: 16px;
-
         }
 
         .kpis article {
-
             min-width: 0;
-
         }
 
+        /* ========================================
+           03. ALCANCE DEL DASHBOARD
+        ======================================== */
+
         .scope-info {
-
             display: flex;
-
             align-items: center;
-
             flex-wrap: wrap;
-
             gap: 8px;
-
             margin: 12px 0 18px;
-
             font-size: 12px;
-
             color: #52677c;
-
         }
 
         .scope-tag {
-
             display: inline-flex;
-
             align-items: center;
-
             gap: 6px;
-
             padding: 6px 10px;
-
             background: #edf3f7;
-
             border: 1px solid #dce6ee;
-
             border-radius: 6px;
-
             color: #38536b;
-
             font-size: 11px;
-
             font-weight: 600;
-
         }
 
         .scope-dot {
-
             width: 7px;
-
             height: 7px;
-
             border-radius: 50%;
-
             background: #1683ad;
+        }
+
+        /* ========================================
+           04. PANEL PRINCIPAL A ANCHO COMPLETO
+        ======================================== */
+
+        main {
+            min-width: 0;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 18px;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .dashboard-grid .summary-panel {
+            display: none !important;
+        }
+
+        .chart-panel {
+            width: 100%;
+            min-width: 0;
+            min-height: 440px;
+            padding: 24px;
+            box-sizing: border-box;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+
+        .panel-head > div {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .panel-head h3 {
+            margin: 0 0 6px;
+            font-size: 18px;
+            color: #1b2d43;
+        }
+
+        .panel-head p {
+            color: #8190a2;
+            font-size: 12px;
+            margin: 0;
+        }
+
+        /* ========================================
+           05. SELECTOR DE VARIABLES
+        ======================================== */
+
+        .pick {
+            width: min(380px, 45%);
+            min-width: 0;
+        }
+
+        .pick select {
+            width: 100%;
+            min-width: 0;
+            text-overflow: ellipsis;
+        }
+
+        /* ========================================
+           06. CONTENEDOR DE GRÁFICAS
+        ======================================== */
+
+        .visual {
+            width: 100%;
+            min-width: 0;
+            min-height: 300px;
+            padding: 20px 0;
+            box-sizing: border-box;
+            overflow-x: auto;
+        }
+
+        .visual svg {
+            display: block;
+            height: auto;
+            font-family:
+                Inter,
+                Segoe UI,
+                system-ui,
+                sans-serif;
+        }
+
+        .visual svg circle {
+            cursor: crosshair;
+            transition: r .15s ease;
+        }
+
+        .visual svg circle:hover {
+            r: 7px;
+        }
+
+        .visual svg circle:focus {
+            outline: none;
+            stroke: #243b53;
+            stroke-width: 3px;
+        }
+
+        /* Desplazamiento horizontal */
+
+        .visual,
+        .visual > div {
+            scrollbar-width: thin;
+            scrollbar-color: #b8c9d8 transparent;
+        }
+
+        /* ========================================
+           07. INFORMACIÓN DE LAS GRÁFICAS
+        ======================================== */
+
+        .foot {
+            margin-top: 12px;
+            padding: 14px 0 0;
+            border-top: 1px solid #e8edf3;
+            font-size: 12px;
+            color: #748598;
+            line-height: 1.7;
+        }
+
+        /* ========================================
+           08. MENÚ LATERAL
+        ======================================== */
+
+        .side-bottom {
+            margin-top: 18px;
+            flex-shrink: 0;
+        }
+
+        .logout-btn {
+            margin-top: 12px;
+        }
+
+        /* ========================================
+           09. DISEÑO RESPONSIVE
+        ======================================== */
+
+        @media (max-width: 1000px) {
+
+            .chart-panel {
+                padding: 20px;
+            }
+
+            .pick {
+                width: min(320px, 45%);
+            }
+
+        }
+
+        @media (max-width: 850px) {
+
+            .dashboard-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .chart-panel {
+                padding: 18px;
+                min-height: 380px;
+            }
+
+            .visual {
+                min-height: 260px;
+            }
 
         }
 
         @media (max-width: 600px) {
 
             .filters {
-
                 grid-template-columns:
                     repeat(2, minmax(0, 1fr));
-
                 gap: 10px;
-
             }
 
             .kpis {
-
                 gap: 10px;
-
             }
 
             .kpis article {
-
                 padding: 14px;
-
             }
 
             .scope-info {
-
                 gap: 6px;
+            }
 
+            .panel-head {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .panel-head > div {
+                width: 100%;
+            }
+
+            .panel-head h3 {
+                font-size: 16px;
+            }
+
+            .pick {
+                width: 100%;
+            }
+
+            .chart-panel {
+                padding: 15px;
+                min-height: 350px;
+            }
+
+            .visual {
+                padding: 15px 0;
+            }
+
+            .foot {
+                font-size: 11px;
             }
 
         }
@@ -198,15 +349,11 @@
         @media (max-width: 380px) {
 
             .filters {
-
                 grid-template-columns: 1fr;
-
             }
 
             .kpis {
-
                 grid-template-columns: 1fr;
-
             }
 
         }
@@ -230,7 +377,7 @@
             <div class="brand">
 
                 <img
-                    src="/logo.png"
+                    src="/public/Logo hun.png"
                     alt="Logo Hospital Universitario Nacional"
                     class="brand-logo"
                 >
@@ -264,7 +411,7 @@
                     data-tab="mensual"
                 >
 
-                    <span>▥</span>
+                    <span>↗</span>
 
                     Adherencia por mes
 
@@ -671,9 +818,13 @@
 
             <!-- ========================================
                  7. GRÁFICAS Y ANÁLISIS DE RESULTADOS
+                 PANEL ÚNICO A ANCHO COMPLETO
             ========================================= -->
 
-            <section class="dashboard-grid">
+            <section
+                class="dashboard-grid"
+                aria-label="Visualización de resultados"
+            >
 
                 <!-- Panel principal de gráficas -->
 
@@ -713,7 +864,17 @@
 
                     </div>
 
-                    <!-- Contenedor dinámico de la gráfica -->
+                    <!--
+                        Contenedor dinámico de gráficas.
+
+                        Admite:
+                        - Gráficas de barras.
+                        - Tendencia mensual.
+                        - Comparativo mensual por servicios.
+                        - Adherencia por criterio.
+                        - Distribución de respuestas.
+                        - Calidad de datos.
+                    -->
 
                     <div
                         id="visual"
@@ -725,54 +886,6 @@
                     <div
                         id="foot"
                         class="foot"
-                    ></div>
-
-                </article>
-
-                <!-- Panel de resumen por servicio -->
-
-                <article class="panel summary-panel">
-
-                    <div class="panel-head">
-
-                        <div>
-
-                            <h3>
-
-                                Vista por servicio
-
-                            </h3>
-
-                            <p>
-
-                                Distribución de autocontroles
-
-                            </p>
-
-                        </div>
-
-                    </div>
-
-                    <!-- Barras comparativas de servicios -->
-
-                    <div
-                        id="servicebars"
-                        class="servicebars"
-                    ></div>
-
-                    <div class="divider"></div>
-
-                    <!-- Interpretación de resultados -->
-
-                    <h4>
-
-                        Lectura rápida
-
-                    </h4>
-
-                    <div
-                        id="insight"
-                        class="insight"
                     ></div>
 
                 </article>

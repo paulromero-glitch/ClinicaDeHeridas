@@ -1,4 +1,3 @@
-
 // ==========================================
 // DASHBOARD PE-ID-01 - CLÍNICA DE HERIDAS
 // AUTOCONTROL - PERSONAL DEL MISMO SERVICIO
@@ -37,21 +36,17 @@ const services = [
 ];
 
 function normalizarServicio(valor) {
-
     const mapa = {
         'uci': 'UCI',
         'cuidado critico': 'UCI',
         '4': 'UCI',
-
         'hospitalizacion': 'Hospitalización',
         '5': 'Hospitalización',
-
         'salas de cirugia': 'Salas de Cirugía',
         '6': 'Salas de Cirugía'
     };
 
     return mapa[normalizarTexto(valor)] || '';
-
 }
 
 // ==========================================
@@ -59,32 +54,24 @@ function normalizarServicio(valor) {
 // ==========================================
 
 const evaluadoresPorServicio = {
-
     'UCI': [
         'autocontrol cuidado critico',
         '1'
     ],
-
     'Hospitalización': [
         'autocontrol hospitalizacion',
         '2'
     ],
-
     'Salas de Cirugía': [
         'autocontrol salas de cirugia',
         '3'
     ]
-
 };
 
 const nombresEvaluadores = {
-
     'UCI': 'Autocontrol Cuidado Crítico',
-
     'Hospitalización': 'Autocontrol Hospitalización',
-
     'Salas de Cirugía': 'Autocontrol Salas de Cirugía'
-
 };
 
 // ==========================================
@@ -96,44 +83,32 @@ const datosOriginales = Array.isArray(window.PE1167_DATA)
     : [];
 
 const registrosAutocontrol = datosOriginales.filter(r =>
-
     [
         'autocontrol',
         'auto control',
         'auto-control',
         '1'
     ].includes(normalizarTexto(r.Tipo_Control))
-
 );
 
 const registrosPersonalServicio =
     registrosAutocontrol.filter(r =>
-
         [
             'personal del servicio',
             'personal del mismo servicio',
             '1'
-        ].includes(
-            normalizarTexto(r.Personal_Diligencia)
-        )
-
+        ].includes(normalizarTexto(r.Personal_Diligencia))
     );
 
 const registrosServicios =
     registrosPersonalServicio.map(r => ({
-
         ...r,
-
         Servicio: normalizarServicio(r.Servicio)
-
     })).filter(r =>
-
         services.includes(r.Servicio)
-
     );
 
 const all = registrosServicios.filter(r => {
-
     const evaluador = normalizarTexto(
         r.Evaluador_Autocontrol
     );
@@ -143,16 +118,10 @@ const all = registrosServicios.filter(r => {
     ).includes(evaluador);
 
 }).map(r => ({
-
     ...r,
-
     Tipo_Control: 'Autocontrol',
-
     Personal_Diligencia: 'Personal del Servicio',
-
-    Evaluador_Autocontrol:
-        nombresEvaluadores[r.Servicio]
-
+    Evaluador_Autocontrol: nombresEvaluadores[r.Servicio]
 }));
 
 // ==========================================
@@ -185,11 +154,9 @@ console.log(
 );
 
 if (!all.length) {
-
     console.warn(
         '[PE1167] Ningún registro cumple todas las condiciones.'
     );
-
 }
 
 // ==========================================
@@ -197,29 +164,18 @@ if (!all.length) {
 // ==========================================
 
 const bradenLabels = {
-
     Percepcion_Sensorial: 'Percepción sensorial',
-
     Humedad: 'Humedad',
-
     Actividad_Fisica: 'Actividad física',
-
     Movilidad: 'Movilidad',
-
     Nutricion: 'Nutrición',
-
     Friccion: 'Fricción y deslizamiento',
-
     Total_Braden: 'Total riesgo LPP - Escala Braden'
-
 };
 
 const labels = {
-
     ...(window.PE1167_LABELS || {}),
-
     ...bradenLabels
-
 };
 
 // ==========================================
@@ -227,7 +183,6 @@ const labels = {
 // ==========================================
 
 const criteriosAdherencia = [
-
     'Criterio_N',
     'Criterio_O',
     'Criterio_P',
@@ -237,23 +192,18 @@ const criteriosAdherencia = [
     'Criterio_AD',
     'Criterio_AE',
     'Criterio_AF'
-
 ];
 
 const positivos = new Set([
-
     'yes',
     'checked',
     'check',
     'si'
-
 ]);
 
 const negativos = new Set([
-
     'no',
     'unchecked'
-
 ]);
 
 // ==========================================
@@ -264,53 +214,36 @@ function calcularAdherencia(
     registros,
     criterios = criteriosAdherencia
 ) {
-
     let numerador = 0;
     let denominador = 0;
     let excluidos = 0;
 
     for (const r of registros) {
-
         for (const k of criterios) {
-
             const v = normalizarTexto(r[k]);
 
             if (positivos.has(v)) {
-
                 numerador++;
                 denominador++;
 
             } else if (negativos.has(v)) {
-
                 denominador++;
 
             } else {
-
                 excluidos++;
-
             }
-
         }
-
     }
 
     return {
-
         numerador,
-
         denominador,
-
         excluidos,
-
-        incumplimientos:
-            denominador - numerador,
-
+        incumplimientos: denominador - numerador,
         porcentaje: denominador
             ? 100 * numerador / denominador
             : null
-
     };
-
 }
 
 // ==========================================
@@ -318,17 +251,11 @@ function calcularAdherencia(
 // ==========================================
 
 function formatoAdherencia(a) {
-
     return a.porcentaje === null
-
         ? 'Sin evaluaciones'
-
         : a.porcentaje.toLocaleString('es-CO', {
-
             maximumFractionDigits: 2
-
         }) + '%';
-
 }
 
 // ==========================================
@@ -336,45 +263,33 @@ function formatoAdherencia(a) {
 // ==========================================
 
 function renderAdherencia(items) {
-
     $('visual').innerHTML = items.map(([nombre, a]) => `
-
         <div class="service-row">
 
             <div class="service-line">
-
                 <span>${esc(nombre)}</span>
 
                 <strong>
                     ${formatoAdherencia(a)}
                 </strong>
-
             </div>
 
             <div class="service-track">
-
                 <div
                     class="service-fill"
                     style="width:${a.porcentaje ?? 0}%">
                 </div>
-
             </div>
 
             <small>
-
                 ${a.numerador} /
                 ${a.denominador} criterios evaluados
-
                 · ${a.excluidos} excluidos
-
             </small>
 
         </div>
-
     `).join('') ||
-
     '<div class="empty-state">Sin evaluaciones disponibles.</div>';
-
 }
 
 // ==========================================
@@ -382,11 +297,9 @@ function renderAdherencia(items) {
 // ==========================================
 
 function adherenciaMensual(d) {
-
     const meses = new Map();
 
     for (const r of d) {
-
         const fecha = String(
             r.Fecha_Auditoria ?? ''
         ).slice(0, 10);
@@ -395,9 +308,7 @@ function adherenciaMensual(d) {
             continue;
         }
 
-        const f = new Date(
-            fecha + 'T00:00:00Z'
-        );
+        const f = new Date(fecha + 'T00:00:00Z');
 
         if (
             !Number.isFinite(f.getTime()) ||
@@ -413,205 +324,448 @@ function adherenciaMensual(d) {
         }
 
         meses.get(mes).push(r);
-
     }
 
     return [...meses]
-
         .sort(([a], [b]) => a.localeCompare(b))
-
         .map(([mes, rr]) => [
-
             mes,
-
             calcularAdherencia(rr)
-
         ]);
-
 }
 
 // ==========================================
-// 11. GRUPOS DE VARIABLES
+// 11. GRÁFICAS DE TENDENCIA SVG
+// ==========================================
+
+function renderTendencia(series, porcentaje = true) {
+
+    const claves = [
+        ...new Set(
+            series.flatMap(
+                s => s.items.map(([m]) => m)
+            )
+        )
+    ].sort();
+
+    if (
+        !claves.length ||
+        !series.some(
+            s => s.items.some(
+                ([, v]) => Number.isFinite(v)
+            )
+        )
+    ) {
+        $('visual').innerHTML = `
+            <div class="empty-state">
+                Sin evaluaciones disponibles
+                para esta selección.
+            </div>
+        `;
+        return;
+    }
+
+    // Completar meses intermedios.
+    // Los meses sin información no equivalen a cero.
+
+    const meses = [];
+
+    let [anio, mes] = claves[0]
+        .split('-')
+        .map(Number);
+
+    while (true) {
+        const k = `${anio}-${String(mes).padStart(2, '0')}`;
+
+        meses.push(k);
+
+        if (k >= claves.at(-1)) break;
+
+        if (++mes > 12) {
+            mes = 1;
+            anio++;
+        }
+    }
+
+    const W = Math.max(
+        760,
+        meses.length * 78 + 100
+    );
+
+    const H = 350;
+
+    const L = 65;
+    const R = 35;
+    const T = 30;
+    const B = 60;
+
+    const max = porcentaje
+        ? 100
+        : Math.max(
+            4,
+            Math.ceil(
+                Math.max(
+                    ...series.flatMap(
+                        s => s.items.map(
+                            ([, v]) => v ?? 0
+                        )
+                    )
+                ) / 4
+            ) * 4
+        );
+
+    const x = i => meses.length === 1
+        ? (L + W - R) / 2
+        : L + i * (W - L - R) / (meses.length - 1);
+
+    const y = v =>
+        H - B - v / max * (H - B - T);
+
+    const fmt = v =>
+        v.toLocaleString('es-CO', {
+            maximumFractionDigits: 2
+        }) + (porcentaje ? '%' : '');
+
+    // Líneas horizontales y eje vertical.
+
+    const grid = Array.from(
+        { length: 5 },
+        (_, i) => {
+            const v = max * i / 4;
+
+            return `
+                <line
+                    x1="${L}"
+                    x2="${W - R}"
+                    y1="${y(v)}"
+                    y2="${y(v)}"
+                    stroke="#dce5ed"
+                    stroke-dasharray="4 4"
+                />
+
+                <text
+                    x="${L - 10}"
+                    y="${y(v) + 4}"
+                    text-anchor="end"
+                    fill="#52677c"
+                    font-size="12">
+                    ${fmt(v)}
+                </text>
+            `;
+        }
+    ).join('');
+
+    // Etiquetas de los meses.
+
+    const ticks = meses.map((m, i) => `
+        <text
+            x="${x(i)}"
+            y="${H - B + 24}"
+            text-anchor="middle"
+            font-size="11"
+            fill="#52677c">
+            ${esc(m)}
+        </text>
+    `).join('');
+
+    // Construcción de líneas independientes.
+
+    const lines = series.map(s => {
+
+        const map = new Map(s.items);
+
+        let path = '';
+        let started = false;
+        let dots = '';
+
+        meses.forEach((m, i) => {
+
+            const v = map.get(m);
+
+            if (!Number.isFinite(v)) {
+                started = false;
+                return;
+            }
+
+            path += `${started ? ' L' : ' M'} ${x(i)} ${y(v)}`;
+
+            started = true;
+
+            dots += `
+                <circle
+                    cx="${x(i)}"
+                    cy="${y(v)}"
+                    r="5"
+                    fill="${s.color}"
+                    stroke="white"
+                    stroke-width="2"
+                    tabindex="0">
+
+                    <title>
+                        ${esc(s.nombre)} · ${m}: ${fmt(v)}
+                    </title>
+
+                </circle>
+            `;
+        });
+
+        return `
+            <path
+                d="${path}"
+                fill="none"
+                stroke="${s.color}"
+                stroke-width="3"
+                stroke-linejoin="round"
+                stroke-linecap="round"
+            />
+
+            ${dots}
+        `;
+
+    }).join('');
+
+    // Leyenda de las gráficas.
+
+    const leyenda = series.map(s => `
+        <span style="
+            display:inline-flex;
+            align-items:center;
+            gap:7px;
+        ">
+            <span style="
+                width:22px;
+                height:4px;
+                background:${s.color};
+                border-radius:3px;
+            "></span>
+
+            ${esc(s.nombre)}
+        </span>
+    `).join('');
+
+    $('visual').innerHTML = `
+        <div style="
+            width:100%;
+            overflow-x:auto;
+        ">
+            <svg
+                role="img"
+                aria-label="Evolución mensual"
+                viewBox="0 0 ${W} ${H}"
+                style="
+                    display:block;
+                    width:100%;
+                    min-width:${W}px;
+                    height:auto;
+                ">
+
+                ${grid}
+                ${ticks}
+                ${lines}
+
+            </svg>
+        </div>
+
+        <div style="
+            display:flex;
+            flex-wrap:wrap;
+            justify-content:center;
+            gap:18px;
+            padding:12px;
+        ">
+            ${leyenda}
+        </div>
+    `;
+}
+
+// ==========================================
+// 12. TENDENCIA DE ADHERENCIA POR SERVICIO
+// ==========================================
+
+function tendenciaAdherencia(d, comparar = false) {
+
+    const colores = {
+        'UCI': '#2563eb',
+        'Hospitalización': '#15803d',
+        'Salas de Cirugía': '#ea580c'
+    };
+
+    const serie = (nombre, registros, color) => ({
+        nombre,
+        color,
+        items: adherenciaMensual(registros)
+            .map(([m, a]) => [
+                m,
+                a.porcentaje
+            ])
+    });
+
+    renderTendencia(
+        comparar
+            ? services.filter(
+                s => d.some(r => r.Servicio === s)
+            ).map(s =>
+                serie(
+                    s,
+                    d.filter(r => r.Servicio === s),
+                    colores[s]
+                )
+            )
+            : [
+                serie(
+                    'Adherencia general',
+                    d,
+                    '#1683ad'
+                )
+            ]
+    );
+}
+
+// ==========================================
+// 13. GRUPOS DE VARIABLES
 // ==========================================
 
 const groups = {
 
     general: [
-
         [
             '__adherence',
             'Adherencia general PE-ID-01'
         ],
-
         [
             '__criteria_adherence',
             'Adherencia por criterio'
         ],
-
         [
             'Servicio',
             'Aplicaciones por servicio'
         ],
-
         [
             'Tipo_Control',
             'Tipo de control'
         ],
-
         [
             'Evaluador_Autocontrol',
             'Evaluador autocontrol'
         ],
-
         [
             'Personal_Diligencia',
             'Personal del mismo servicio'
         ],
-
         [
             'Valoracion_Riesgos',
             'Paquete instruccional a verificar (Valoración de Riesgos)'
         ],
-
         [
             '__month',
             'Pacientes por mes (requiere fecha y paciente)'
         ]
-
     ],
 
     mensual: [
-
         [
             '__monthly_adherence',
             'Evolución mensual de adherencia PE-ID-01'
         ],
-
         [
             '__monthly_apps',
             'Listas aplicadas por mes'
         ]
-
     ],
 
     comparativo: [
-
+        [
+            '__compare_monthly',
+            'Evolución mensual de adherencia por servicio'
+        ],
         [
             '__compare_count',
             'Aplicaciones por servicio'
         ],
-
         [
             '__compare_missing',
             'Campos vacíos por servicio'
         ],
-
         [
             '__compare_variable',
             'Comparación de respuestas por servicio'
         ],
-
         [
             '__compare_adherence',
             'Adherencia PE-ID-01 por servicio'
         ]
-
     ],
 
     riesgo: [
-
         [
             'Percepcion_Sensorial',
             'Percepción sensorial'
         ],
-
         [
             'Humedad',
             'Humedad'
         ],
-
         [
             'Actividad_Fisica',
             'Actividad física'
         ],
-
         [
             'Movilidad',
             'Movilidad'
         ],
-
         [
             'Nutricion',
             'Nutrición'
         ],
-
         [
             'Friccion',
             'Fricción y deslizamiento'
         ],
-
         [
             'Total_Braden',
             'Total riesgo LPP - Escala Braden'
         ]
-
     ],
 
     postural: [
-
         [
             'Criterio_R',
             labels.Criterio_R
         ],
-
         ...[
             'S', 'T', 'U', 'V',
             'W', 'X', 'Y'
         ].map(k => [
-
             'Criterio_' + k,
-
             labels['Criterio_' + k]
-
         ])
-
     ],
 
     prevencion: [
-
         ...[
             'N', 'O', 'P', 'Q', 'Z',
             'AA', 'AB', 'AC',
             'AD', 'AE', 'AF'
         ].map(k => [
-
             'Criterio_' + k,
-
             labels['Criterio_' + k]
-
         ])
-
     ],
 
     calidad: [
-
         [
             '__missing',
             'Datos vacíos por variable'
         ],
-
         [
             '__missingservice',
             'Datos vacíos por servicio'
         ],
-
         [
             '__missingrows',
             'Registros con campos vacíos'
         ]
-
     ]
-
 };
 
 let tab = 'general';
@@ -619,72 +773,58 @@ let tab = 'general';
 const dataKeys = Object.keys(
     all[0] || datosOriginales[0] || {}
 ).filter(
-
     k => k.startsWith('Criterio_') ||
-
     [
         'Tipo_Control',
         'Evaluador_Autocontrol',
         'Personal_Diligencia',
         'Valoracion_Riesgos'
     ].includes(k)
-
 );
 
 // ==========================================
-// 12. OPCIONES DE FILTROS
+// 14. OPCIONES DE FILTROS
 // ==========================================
 
 function options(id, key, registros = all) {
 
     const values = [
-
         ...new Set(
             registros.map(r => r[key]).filter(Boolean)
         )
-
     ].sort();
 
     const anterior = $(id).value;
 
     $(id).innerHTML =
-
         '<option value="">Todos</option>' +
-
-        values.map(v =>
-
-            `<option value="${esc(v)}">
+        values.map(v => `
+            <option value="${esc(v)}">
                 ${esc(v)}
-            </option>`
-
-        ).join('');
+            </option>
+        `).join('');
 
     if (values.includes(anterior)) {
-
         $(id).value = anterior;
-
     }
-
 }
 
 // ==========================================
-// 13. AUTOCONTROL FIJO
+// 15. AUTOCONTROL FIJO
 // ==========================================
 
 function iniciarControl() {
 
     $('control').innerHTML =
-
         '<option value="Autocontrol">Autocontrol</option>';
 
     $('control').value = 'Autocontrol';
 
     $('control').disabled = true;
-
 }
 
 // ==========================================
-// 14. EVALUADORES SEGÚN SERVICIO
+// 16. EVALUADORES SEGÚN SERVICIO
 // ==========================================
 
 function refreshEvaluators() {
@@ -692,9 +832,7 @@ function refreshEvaluators() {
     const servicio = $('service').value;
 
     const registros = all.filter(r =>
-
         !servicio || r.Servicio === servicio
-
     );
 
     options(
@@ -702,11 +840,10 @@ function refreshEvaluators() {
         'Evaluador_Autocontrol',
         registros
     );
-
 }
 
 // ==========================================
-// 15. FILTRAR REGISTROS
+// 17. FILTRAR REGISTROS
 // ==========================================
 
 function rows() {
@@ -728,33 +865,24 @@ function rows() {
             !$('evaluator').value ||
             r.Evaluador_Autocontrol === $('evaluator').value
         )
-
     );
 
     const a = $('from').value;
-
     const b = $('to').value;
 
     if (a || b) {
-
         d = d.filter(r =>
-
             r.Fecha_Auditoria &&
-
             (!a || r.Fecha_Auditoria >= a) &&
-
             (!b || r.Fecha_Auditoria <= b)
-
         );
-
     }
 
     return d;
-
 }
 
 // ==========================================
-// 16. GRÁFICAS DE BARRAS
+// 18. GRÁFICAS DE BARRAS
 // ==========================================
 
 function renderBars(items, showPct = false) {
@@ -765,11 +893,8 @@ function renderBars(items, showPct = false) {
     );
 
     const max = Math.max(
-
         1,
-
         ...items.map(x => x[1])
-
     );
 
     $('visual').innerHTML = items.length
@@ -795,7 +920,6 @@ function renderBars(items, showPct = false) {
                                 : ''
                         }"
                         style="width:${100 * n / max}%">
-
                     </div>
 
                 </div>
@@ -805,13 +929,10 @@ function renderBars(items, showPct = false) {
                     ${n}
 
                     ${showPct && total
-
                         ? ' · ' +
                             (100 * n / total).toFixed(1) +
                             '%'
-
                         : ''
-
                     }
 
                 </div>
@@ -821,11 +942,10 @@ function renderBars(items, showPct = false) {
         `).join('')
 
         : '<div class="empty-state">No hay registros para esta selección.</div>';
-
 }
 
 // ==========================================
-// 17. CONTAR RESPUESTAS
+// 19. CONTAR RESPUESTAS
 // ==========================================
 
 function counts(d, key) {
@@ -835,140 +955,19 @@ function counts(d, key) {
     d.forEach(r => {
 
         const v =
-
             String(r[key] ?? '').trim() ||
-
             'Sin respuesta';
 
         o[v] = (o[v] || 0) + 1;
-
     });
 
     return Object.entries(o).sort(
-
         (a, b) => b[1] - a[1]
-
     );
-
 }
 
 // ==========================================
-// 18. RESUMEN POR SERVICIO
-// ==========================================
-
-function renderService(d) {
-
-    const counts = services.map(s => [
-
-        s,
-
-        d.filter(r => r.Servicio === s).length
-
-    ]);
-
-    const max = Math.max(
-
-        1,
-
-        ...counts.map(x => x[1])
-
-    );
-
-    $('servicebars').innerHTML = counts.map(([s, n]) => `
-
-        <div class="service-row">
-
-            <div class="service-line">
-
-                <span>${esc(s)}</span>
-
-                <strong>${n} registros</strong>
-
-            </div>
-
-            <div class="service-track">
-
-                <div
-                    class="service-fill"
-                    style="width:${100 * n / max}%">
-
-                </div>
-
-            </div>
-
-        </div>
-
-    `).join('');
-
-    const a = calcularAdherencia(d);
-
-    $('insight').innerHTML = `
-
-        <strong>Indicador PE-ID-01</strong>
-
-        <br><br>
-
-        Tipo de control:
-        <strong>Autocontrol</strong>
-
-        <br>
-
-        Personal:
-        <strong>Personal del mismo servicio</strong>
-
-        <br>
-
-        Evaluador:
-        <strong>Correspondiente al servicio auditado</strong>
-
-        <br><br>
-
-        Registros seleccionados:
-        <strong>${d.length}</strong>
-
-        <br>
-
-        Adherencia:
-        <strong>${formatoAdherencia(a)}</strong>
-
-        <br>
-
-        Numerador:
-        <strong>${a.numerador}</strong>
-
-        <br>
-
-        Denominador:
-        <strong>${a.denominador}</strong>
-
-        <br>
-
-        Incumplimientos:
-        <strong>${a.incumplimientos}</strong>
-
-        <br>
-
-        Respuestas excluidas:
-        <strong>${a.excluidos}</strong>
-
-        <br><br>
-
-        <small>
-
-            No incluye control externo ni personal de calidad.
-
-            Los datos faltantes no se interpretan como incumplimiento.
-
-            Cálculo provisional pendiente de validación institucional.
-
-        </small>
-
-    `;
-
-}
-
-// ==========================================
-// 19. RENDERIZAR DASHBOARD
+// 20. RENDERIZAR DASHBOARD
 // ==========================================
 
 function render() {
@@ -978,9 +977,7 @@ function render() {
     const key = $('variable').value;
 
     const datesMissing = !all.some(
-
         r => r.Fecha_Auditoria
-
     );
 
     let advertencia = '';
@@ -1028,21 +1025,17 @@ function render() {
 
         advertencia =
             'No hay registros para los filtros seleccionados.';
-
     }
 
     $('datewarn').textContent = advertencia;
 
     $('apps').textContent = new Set(
-
         d.map(r => r.ID_Aplicacion).filter(Boolean)
-
     ).size;
 
     $('records').textContent = d.length;
 
     let foot =
-
         'Solo se incluyen autocontroles del personal del mismo servicio. Los datos vacíos no se consideran automáticamente incumplimientos.';
 
     // ======================================
@@ -1053,33 +1046,23 @@ function render() {
 
     for (const [id, valor] of Object.entries({
 
-        adherenceKpi:
-            formatoAdherencia(adherencia),
+        adherenceKpi: formatoAdherencia(adherencia),
 
-        numerator:
-            adherencia.numerador,
+        numerator: adherencia.numerador,
 
-        denominator:
-            adherencia.denominador
+        denominator: adherencia.denominador
 
     })) {
 
         if ($(id)) {
-
             $(id).textContent = valor;
-
         }
-
     }
 
     const nota =
-
         'Cálculo provisional: criterios cumplidos / ' +
-
         'criterios evaluados × 100. ' +
-
         'Únicamente autocontrol del personal del mismo servicio. ' +
-
         'Pendiente de validación institucional.';
 
     // ======================================
@@ -1089,16 +1072,13 @@ function render() {
     if (key === '__adherence') {
 
         renderAdherencia([
-
             [
                 'Adherencia general',
                 adherencia
             ]
-
         ]);
 
         foot = nota;
-
     }
 
     // ======================================
@@ -1108,39 +1088,39 @@ function render() {
     else if (key === '__criteria_adherence') {
 
         renderAdherencia(
-
             criteriosAdherencia.map(k => [
-
                 labels[k] || k,
-
                 calcularAdherencia(d, [k])
-
             ])
-
         );
 
         foot = nota;
-
     }
 
     // ======================================
-    // ADHERENCIA MENSUAL
+    // ADHERENCIA MENSUAL - TENDENCIA
     // ======================================
 
     else if (key === '__monthly_adherence') {
 
-        renderAdherencia(
-
-            adherenciaMensual(d)
-
-        );
+        tendenciaAdherencia(d);
 
         foot = nota +
-
             ' Se agrupa por mes de auditoría; ' +
-
             'los meses sin registros no equivalen a 0%.';
+    }
 
+    // ======================================
+    // COMPARATIVO MENSUAL POR SERVICIOS
+    // ======================================
+
+    else if (key === '__compare_monthly') {
+
+        tendenciaAdherencia(d, true);
+
+        foot = nota +
+            ' Cada línea representa un servicio. ' +
+            'Los meses sin evaluaciones interrumpen la línea.';
     }
 
     // ======================================
@@ -1150,47 +1130,33 @@ function render() {
     else if (key === '__compare_adherence') {
 
         renderAdherencia(
-
             services.map(s => [
-
                 s,
-
                 calcularAdherencia(
-
                     d.filter(r => r.Servicio === s)
-
                 )
-
             ])
-
         );
 
         foot = nota +
-
             ' Cada servicio tiene su propio numerador y denominador.';
-
     }
 
     // ======================================
-    // LISTAS APLICADAS POR MES
+    // LISTAS APLICADAS POR MES - TENDENCIA
     // ======================================
 
     else if (key === '__monthly_apps') {
 
         const valid = d.filter(r =>
-
             /^\d{4}-\d{2}-\d{2}/.test(
-
                 String(r.Fecha_Auditoria || '')
-
             )
-
         );
 
         if (!valid.length) {
 
             $('visual').innerHTML = `
-
                 <div class="empty-state">
 
                     No hay fechas de auditoría válidas
@@ -1200,7 +1166,6 @@ function render() {
                     cuando se carguen fechas reales.
 
                 </div>
-
             `;
 
         } else {
@@ -1210,41 +1175,37 @@ function render() {
             valid.forEach(r => {
 
                 const k = String(
-
                     r.Fecha_Auditoria
-
                 ).slice(0, 7);
 
                 if (r.ID_Aplicacion) {
-
                     (m[k] ??= new Set()).add(
-
                         r.ID_Aplicacion
-
                     );
-
                 }
-
             });
 
-            renderBars(
-
-                Object.entries(m)
-
-                    .sort(([a], [b]) => a.localeCompare(b))
-
-                    .map(([k, v]) => [k, v.size]),
-
-                true
-
+            renderTendencia(
+                [
+                    {
+                        nombre: 'Listas aplicadas',
+                        color: '#1683ad',
+                        items: Object.entries(m)
+                            .sort(([a], [b]) =>
+                                a.localeCompare(b)
+                            )
+                            .map(([k, v]) => [
+                                k,
+                                v.size
+                            ])
+                    }
+                ],
+                false
             );
-
         }
 
         foot =
-
             'Se cuentan aplicaciones distintas de autocontrol por mes, no pacientes únicos.';
-
     }
 
     // ======================================
@@ -1254,31 +1215,19 @@ function render() {
     else if (key === '__compare_count') {
 
         renderBars(
-
             services.map(s => [
-
                 s,
-
                 new Set(
-
                     d.filter(r => r.Servicio === s)
-
                         .map(r => r.ID_Aplicacion)
-
                         .filter(Boolean)
-
                 ).size
-
             ]),
-
             true
-
         );
 
         foot =
-
             'Comparación de listas de autocontrol aplicadas; no equivale a adherencia.';
-
     }
 
     // ======================================
@@ -1288,33 +1237,20 @@ function render() {
     else if (key === '__compare_missing') {
 
         renderBars(
-
             services.map(s => [
-
                 s,
-
                 d.filter(r => r.Servicio === s)
-
                     .reduce(
-
                         (n, r) => n + dataKeys.filter(
-
                             k => !String(r[k] ?? '').trim()
-
                         ).length,
-
                         0
-
                     )
-
             ])
-
         );
 
         foot =
-
             'Cantidad de celdas vacías por servicio; las preguntas condicionales pueden no aplicar.';
-
     }
 
     // ======================================
@@ -1324,51 +1260,35 @@ function render() {
     else if (key === '__compare_variable') {
 
         const chosen =
-
             $('comparefield')?.value ||
-
             'Criterio_R';
 
         const subset = services.map(s => {
 
             const rr = d.filter(
-
                 r => r.Servicio === s
-
             );
 
             const yes = rr.filter(r =>
-
                 /^(yes|sí|si|checked|1)$/i.test(
-
                     String(r[chosen] ?? '').trim()
-
                 )
-
             ).length;
 
             const no = rr.filter(r =>
-
                 /^(no|unchecked|0)$/i.test(
-
                     String(r[chosen] ?? '').trim()
-
                 )
-
             ).length;
 
             const blank = rr.filter(r =>
-
                 !String(r[chosen] ?? '').trim()
-
             ).length;
 
             const other =
-
                 rr.length - yes - no - blank;
 
             return `
-
                 <div class="compare-row">
 
                     <strong>${esc(s)}</strong>
@@ -1394,9 +1314,7 @@ function render() {
                     </div>
 
                 </div>
-
             `;
-
         });
 
         $('visual').innerHTML = `
@@ -1428,17 +1346,12 @@ function render() {
         `;
 
         $('comparefield').addEventListener(
-
             'change',
-
             render
-
         );
 
         foot =
-
             'Distribución descriptiva; las respuestas vacías no se consideran incumplimientos.';
-
     }
 
     // ======================================
@@ -1448,25 +1361,19 @@ function render() {
     else if (key === '__month') {
 
         $('visual').innerHTML = `
-
             <div class="empty-state">
 
                 No es posible calcular pacientes por mes
-
                 sin fechas de auditoría e identificadores
-
                 seudonimizados de paciente.
 
                 No se mostrarán valores inventados.
 
             </div>
-
         `;
 
         foot =
-
             'Una lista aplicada no equivale necesariamente a un paciente único.';
-
     }
 
     // ======================================
@@ -1476,53 +1383,37 @@ function render() {
     else if (Object.hasOwn(bradenLabels, key)) {
 
         const available = d.filter(r =>
-
             String(r[key] ?? '').trim() !== ''
-
         );
 
         if (!d.length) {
 
             $('visual').innerHTML = `
-
                 <div class="empty-state">
-
                     No hay registros para los filtros seleccionados.
-
                 </div>
-
             `;
 
         } else if (!available.length) {
 
             $('visual').innerHTML = `
-
                 <div class="empty-state">
 
                     <strong>
-
                         ${esc(bradenLabels[key])}
-
                     </strong>
 
                     <p>
-
                         No hay respuestas disponibles para
-
                         esta variable en los registros seleccionados.
-
                     </p>
 
                     <p>
-
                         Verifica que REDCap esté enviando
-
                         información para este campo.
-
                     </p>
 
                 </div>
-
             `;
 
         } else {
@@ -1538,43 +1429,27 @@ function render() {
                     if (b === 'Sin respuesta') return -1;
 
                     if (
-
                         Number.isFinite(Number(a)) &&
-
                         Number.isFinite(Number(b))
-
                     ) {
-
                         return Number(a) - Number(b);
-
                     }
 
                     return a.localeCompare(
-
                         b,
-
                         'es',
-
                         { numeric: true }
-
                     );
-
                 });
-
             }
 
             renderBars(items, true);
-
         }
 
         foot =
-
             `${available.length} de ${d.length} registros con respuesta. ` +
-
             'Los porcentajes se calculan sobre los registros seleccionados. ' +
-
             'No se deducen puntajes Braden a partir de otras respuestas.';
-
     }
 
     // ======================================
@@ -1584,29 +1459,18 @@ function render() {
     else if (key === '__missing') {
 
         renderBars(
-
             dataKeys.map(k => [
-
                 labels[k] || k,
-
                 d.filter(r =>
-
                     !String(r[k] ?? '').trim()
-
                 ).length
-
             ])
-
             .sort((a, b) => b[1] - a[1])
-
             .slice(0, 20)
-
         );
 
         foot =
-
             'Se muestran las 20 variables con mayor número de celdas vacías. Algunas preguntas pueden ser condicionales.';
-
     }
 
     // ======================================
@@ -1616,33 +1480,20 @@ function render() {
     else if (key === '__missingservice') {
 
         renderBars(
-
             services.map(s => [
-
                 s,
-
                 d.filter(r => r.Servicio === s)
-
                     .reduce(
-
                         (sum, r) => sum + dataKeys.filter(
-
                             k => !String(r[k] ?? '').trim()
-
                         ).length,
-
                         0
-
                     )
-
             ])
-
         );
 
         foot =
-
             'Número de celdas vacías, no número de pacientes. Las preguntas condicionales pueden no aplicar.';
-
     }
 
     // ======================================
@@ -1652,47 +1503,26 @@ function render() {
     else if (key === '__missingrows') {
 
         renderBars(
-
             [
-
                 [
-
                     'Con campos vacíos',
-
                     d.filter(r =>
-
                         dataKeys.some(k =>
-
                             !String(r[k] ?? '').trim()
-
                         )
-
                     ).length
-
                 ],
-
                 [
-
                     'Sin campos vacíos',
-
                     d.filter(r =>
-
                         dataKeys.every(k =>
-
                             String(r[k] ?? '').trim()
-
                         )
-
                     ).length
-
                 ]
-
             ],
-
             true
-
         );
-
     }
 
     // ======================================
@@ -1706,35 +1536,26 @@ function render() {
         if (key === 'Servicio') {
 
             foot =
-
                 'Solo se incluyen Salas de Cirugía, UCI y Hospitalización.';
-
         }
 
         if (key === 'Tipo_Control') {
 
             foot =
-
                 'Solo se incluyen registros de Autocontrol.';
-
         }
 
         if (key === 'Personal_Diligencia') {
 
             foot =
-
                 'Solo se incluyen registros diligenciados por personal del servicio.';
-
         }
 
         if (key === 'Evaluador_Autocontrol') {
 
             foot =
-
                 'El evaluador debe corresponder al mismo servicio auditado.';
-
         }
-
     }
 
     // ======================================
@@ -1743,16 +1564,14 @@ function render() {
 
     $('foot').textContent = foot;
 
-    renderService(d);
+    // Se elimina la llamada al panel lateral
+    // renderService(d).
 
     $('charttitle').textContent =
-
         $('variable').selectedOptions[0]?.textContent ||
-
         'Resultados';
 
     $('chartdesc').textContent =
-
         'Autocontrol realizado por personal del mismo servicio';
 
     // ======================================
@@ -1760,9 +1579,7 @@ function render() {
     // ======================================
 
     const q = $('search').value
-
         .trim()
-
         .toLowerCase();
 
     $('tbody').innerHTML = d.filter(r =>
@@ -1770,17 +1587,11 @@ function render() {
         !q ||
 
         [
-
             r.ID_Aplicacion,
-
             r.Evaluador_Autocontrol,
-
             r.Servicio
-
         ].some(v =>
-
             String(v || '').toLowerCase().includes(q)
-
         )
 
     )
@@ -1790,21 +1601,15 @@ function render() {
     .map(r => {
 
         const value = [
-
             '__adherence',
-
             '__criteria_adherence',
-
             '__monthly_adherence',
-
-            '__compare_adherence'
-
+            '__compare_adherence',
+            '__compare_monthly'
         ].includes(key)
 
             ? formatoAdherencia(
-
                 calcularAdherencia([r])
-
             )
 
             : String(r[key] ?? '').trim();
@@ -1814,33 +1619,23 @@ function render() {
             <tr>
 
                 <td>
-
                     ${esc(r.ID_Aplicacion)}
-
                 </td>
 
                 <td>
-
                     ${esc(r.Servicio)}
-
                 </td>
 
                 <td>
-
                     Autocontrol
-
                 </td>
 
                 <td>
-
                     ${esc(r.Evaluador_Autocontrol)}
-
                 </td>
 
                 <td class="${!value ? 'muted' : ''}">
-
                     ${esc(value || 'Sin respuesta')}
-
                 </td>
 
             </tr>
@@ -1852,75 +1647,52 @@ function render() {
     .join('') ||
 
     '<tr><td colspan="5">Sin registros</td></tr>';
-
 }
 
 // ==========================================
-// 20. TÍTULOS DE LAS SECCIONES
+// 21. TÍTULOS DE LAS SECCIONES
 // ==========================================
 
 const titles = {
 
     mensual: [
-
         'Adherencia por mes',
-
         'Seguimiento mensual del autocontrol PE-ID-01'
-
     ],
 
     comparativo: [
-
         'Comparativo de servicios',
-
         'Análisis entre Salas de Cirugía, UCI y Hospitalización'
-
     ],
 
     general: [
-
         'Resumen general',
-
         'Autocontrol asistencial realizado por personal del mismo servicio'
-
     ],
 
     riesgo: [
-
         'Valoración del riesgo',
-
         'Escala Braden y valoración de riesgos'
-
     ],
 
     postural: [
-
         'Cambios posturales',
-
         'Cumplimiento y motivos de incumplimiento'
-
     ],
 
     prevencion: [
-
         'Prevención de lesiones de piel',
-
         'Medidas preventivas y cuidados'
-
     ],
 
     calidad: [
-
         'Calidad de datos',
-
         'Completitud de registros y respuestas faltantes'
-
     ]
-
 };
 
 // ==========================================
-// 21. CAMBIO DE PESTAÑAS
+// 22. CAMBIO DE PESTAÑAS
 // ==========================================
 
 function setTab(t) {
@@ -1932,13 +1704,9 @@ function setTab(t) {
     document.querySelectorAll('[data-tab]').forEach(b => {
 
         b.classList.toggle(
-
             'active',
-
             b.dataset.tab === t
-
         );
-
     });
 
     $('sectiontitle').textContent = titles[t][0];
@@ -1948,35 +1716,28 @@ function setTab(t) {
     $('variable').innerHTML = groups[t].map(([k, l]) => `
 
         <option value="${esc(k)}">
-
             ${esc(l || labels[k] || k)}
-
         </option>
 
     `).join('');
 
     render();
-
 }
 
 // ==========================================
-// 22. EVENTOS DE NAVEGACIÓN
+// 23. EVENTOS DE NAVEGACIÓN
 // ==========================================
 
 document.querySelectorAll('[data-tab]').forEach(b => {
 
     b.addEventListener(
-
         'click',
-
         () => setTab(b.dataset.tab)
-
     );
-
 });
 
 // ==========================================
-// 23. EVENTOS DE FILTROS
+// 24. EVENTOS DE FILTROS
 // ==========================================
 
 $('service').addEventListener('change', () => {
@@ -1984,55 +1745,39 @@ $('service').addEventListener('change', () => {
     refreshEvaluators();
 
     render();
-
 });
 
 [
-
     'evaluator',
-
     'from',
-
     'to',
-
     'variable',
-
     'search'
 
 ].forEach(id => {
 
     $(id).addEventListener(
-
         id === 'search' ? 'input' : 'change',
-
         render
-
     );
-
 });
 
 // ==========================================
-// 24. LIMPIAR FILTROS
+// 25. LIMPIAR FILTROS
 // ==========================================
 
 $('clear').addEventListener('click', () => {
 
     [
-
         'service',
-
         'evaluator',
-
         'from',
-
         'to',
-
         'search'
 
     ].forEach(id => {
 
         $(id).value = '';
-
     });
 
     iniciarControl();
@@ -2040,11 +1785,11 @@ $('clear').addEventListener('click', () => {
     refreshEvaluators();
 
     render();
-
 });
 
+
 // ==========================================
-// 25. EXPORTACIÓN CSV
+// 26. EXPORTACIÓN CSV CON NOMBRES DESCRIPTIVOS
 // ==========================================
 
 function csvCell(valor) {
@@ -2057,73 +1802,95 @@ function csvCell(valor) {
         /^\s*[=+\-@]/.test(v) ||
         /^[\t\r\n]/.test(v)
     ) {
-
         v = "'" + v;
-
     }
 
     return '"' + v.replace(/"/g, '""') + '"';
-
 }
 
 $('export').addEventListener('click', () => {
 
     const d = rows();
 
+    // Encabezados de las variables generales.
+
+    const encabezados = {
+        ID_Aplicacion: 'ID de aplicación',
+        Servicio: 'Servicio',
+        Tipo_Control: 'Tipo de control',
+        Evaluador_Autocontrol: 'Evaluador de autocontrol',
+        Personal_Diligencia: 'Personal que diligencia',
+        Fecha_Auditoria: 'Fecha de auditoría',
+        Valoracion_Riesgos: 'Valoración de riesgos',
+
+        ...bradenLabels,
+        ...window.PE1167_LABELS
+    };
+
+    // Variables que se incluirán en el CSV.
+
     const cols = [
 
         'ID_Aplicacion',
-
         'Servicio',
-
         'Tipo_Control',
-
         'Evaluador_Autocontrol',
-
         'Personal_Diligencia',
-
         'Fecha_Auditoria',
+        'Valoracion_Riesgos',
+
+        // Variables de la escala Braden.
+
+        'Percepcion_Sensorial',
+        'Humedad',
+        'Actividad_Fisica',
+        'Movilidad',
+        'Nutricion',
+        'Friccion',
+        'Total_Braden',
+
+        // Criterios de prevención de lesiones.
 
         ...Object.keys(labels).filter(
-
             k => k.startsWith('Criterio_')
-
         )
-
     ];
+
+    // Reemplazar los identificadores internos
+    // por los nombres descriptivos.
+
+    const nombresColumnas = cols.map(k =>
+        encabezados[k] || labels[k] || k
+    );
+
+    // Construir el archivo CSV.
 
     const csv = [
 
-        cols,
+        nombresColumnas,
 
         ...d.map(r =>
-
             cols.map(k => r[k] ?? '')
-
         )
 
     ]
 
     .map(row =>
-
         row.map(csvCell).join(';')
-
     )
 
     .join('\r\n');
 
+    // Generar archivo compatible con Excel.
+
     const url = URL.createObjectURL(
 
         new Blob(
-
             ['\ufeff' + csv],
-
             {
                 type: 'text/csv;charset=utf-8'
             }
-
         )
-
     );
 
     const a = document.createElement('a');
@@ -2143,11 +1910,33 @@ $('export').addEventListener('click', () => {
         URL.revokeObjectURL(url);
 
     }, 1000);
-
 });
 
+
 // ==========================================
-// 26. INICIAR DASHBOARD
+// 27. ELIMINAR PANEL LATERAL
+// ==========================================
+
+const panelResumen = document.querySelector(
+    '.summary-panel'
+);
+
+if (panelResumen) {
+    panelResumen.remove();
+}
+
+const gridDashboard = document.querySelector(
+    '.dashboard-grid'
+);
+
+if (gridDashboard) {
+
+    gridDashboard.style.gridTemplateColumns =
+        'minmax(0, 1fr)';
+}
+
+// ==========================================
+// 28. INICIAR DASHBOARD
 // ==========================================
 
 iniciarControl();

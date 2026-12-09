@@ -34,10 +34,12 @@ button {
 }
 
 main {
+    flex: 1;
     width: calc(100% - 246px);
+    min-width: 0;
     padding: 31px 38px 18px;
     max-width: 1660px;
-    margin: auto;
+    margin: 0 auto;
 }
 
 /* ========================================
@@ -138,6 +140,7 @@ main {
     border-radius: 8px;
     font-weight: 600;
     font-size: 13px;
+    transition: background .2s ease, color .2s ease;
 }
 
 #menu button span {
@@ -155,7 +158,7 @@ main {
 }
 
 /* ========================================
-   06. ESTADO DE CONEXIÓN
+   06. INFORMACIÓN DEL PROYECTO
 ======================================== */
 
 .side-bottom {
@@ -223,17 +226,57 @@ header p,
     border-radius: 9px;
     font-weight: 700;
     white-space: nowrap;
+    transition: background .2s ease;
+}
+
+.export:hover {
+    background: #edf4fa;
 }
 
 /* ========================================
-   08. FILTROS DEL DASHBOARD
+   08. ALCANCE DEL DASHBOARD
+======================================== */
+
+.scope-info {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 18px;
+    font-size: 12px;
+    color: #52677c;
+}
+
+.scope-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #edf3f7;
+    border: 1px solid #dce6ee;
+    border-radius: 6px;
+    color: #38536b;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.scope-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #1683ad;
+}
+
+/* ========================================
+   09. FILTROS DEL DASHBOARD
 ======================================== */
 
 .filters {
     display: grid;
-    grid-template-columns: 1.1fr 1fr 1.1fr .9fr .9fr auto;
-    gap: 11px;
-    background: white;
+    grid-template-columns:
+        repeat(auto-fit, minmax(175px, 1fr));
+    gap: 14px;
+    background: #fff;
     border: 1px solid #e5ebf2;
     border-radius: 13px;
     padding: 16px;
@@ -249,6 +292,7 @@ header p,
     font-size: 11px;
     color: #687b91;
     font-weight: 700;
+    min-width: 0;
 }
 
 .filters input,
@@ -262,9 +306,42 @@ header p,
     border-radius: 8px;
     padding: 10px;
     color: #2b4259;
+    outline: none;
+    transition: border-color .2s ease;
 }
 
-/* Botón para limpiar filtros */
+.filters input:focus,
+.filters select:focus,
+.pick select:focus,
+.detail-tools input:focus {
+    border-color: #4880ae;
+    box-shadow: 0 0 0 3px #4880ae15;
+}
+
+/* Filtros fijos de autocontrol */
+
+.filters select:disabled {
+    background: #eef3f7;
+    color: #38536b;
+    opacity: 1;
+    font-weight: 600;
+    cursor: not-allowed;
+    border-color: #dbe4ec;
+}
+
+.filter-fixed-note {
+    display: block;
+    font-size: 10px;
+    color: #748598;
+    margin-top: 5px;
+    font-weight: 400;
+}
+
+.filter-fixed {
+    align-self: start;
+}
+
+/* Botón limpiar filtros */
 
 .reset {
     border: 0;
@@ -273,6 +350,12 @@ header p,
     color: #366487;
     padding: 11px 13px;
     font-weight: 700;
+    min-height: 40px;
+    transition: background .2s ease;
+}
+
+.reset:hover {
+    background: #dceaf6;
 }
 
 /* Advertencias */
@@ -284,14 +367,18 @@ header p,
     min-height: 18px;
 }
 
+.warning:empty {
+    display: none;
+}
+
 /* ========================================
-   09. INDICADORES PRINCIPALES (KPIs)
+   10. INDICADORES PRINCIPALES
 ======================================== */
 
 .kpis {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 15px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
     margin: 17px 0 31px;
 }
 
@@ -301,6 +388,7 @@ header p,
     background: #fff;
     padding: 18px 20px;
     min-height: 132px;
+    min-width: 0;
     box-shadow: 0 4px 20px #132c4906;
 }
 
@@ -310,6 +398,7 @@ header p,
     font-weight: 700;
     display: flex;
     justify-content: space-between;
+    align-items: center;
 }
 
 .kpi-label span {
@@ -322,6 +411,7 @@ header p,
     font-size: 32px;
     letter-spacing: -1px;
     margin: 8px 0 2px;
+    font-variant-numeric: tabular-nums;
 }
 
 .kpis small {
@@ -330,7 +420,7 @@ header p,
 }
 
 /* ========================================
-   10. ENCABEZADO DE SECCIONES
+   11. ENCABEZADO DE SECCIONES
 ======================================== */
 
 .section-heading {
@@ -344,63 +434,178 @@ header p,
 }
 
 /* ========================================
-   11. PANELES DEL DASHBOARD
+   12. PANEL PRINCIPAL A ANCHO COMPLETO
 ======================================== */
 
 .dashboard-grid {
     display: grid;
-    grid-template-columns: minmax(0, 1.55fr) minmax(285px, 1fr);
-    gap: 17px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    width: 100%;
+    min-width: 0;
+}
+
+/* Ocultar el panel anterior si todavía existe */
+
+.dashboard-grid .summary-panel {
+    display: none !important;
 }
 
 .panel {
-    background: white;
+    background: #fff;
     border: 1px solid #e5ebf2;
     border-radius: 14px;
-    padding: 22px;
+    padding: 24px;
     box-shadow: 0 4px 20px #132c4906;
-    min-height: 395px;
+    min-width: 0;
+}
+
+.chart-panel {
+    width: 100%;
+    min-width: 0;
+    min-height: 440px;
+    box-sizing: border-box;
 }
 
 .panel-head {
     display: flex;
     justify-content: space-between;
-    gap: 15px;
-    align-items: start;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 10px;
+}
+
+.panel-head > div {
+    flex: 1;
+    min-width: 0;
 }
 
 .panel h3 {
-    font-size: 16px;
-    margin: 0 0 3px;
+    font-size: 18px;
+    margin: 0 0 6px;
+    color: #1b2d43;
 }
 
 .panel-head p {
     margin: 0;
-    color: #8a99aa;
+    color: #8190a2;
     font-size: 12px;
 }
 
-/* Selector de variables */
+/* ========================================
+   13. SELECTOR DE VARIABLES
+======================================== */
 
 .pick {
-    width: min(280px, 48%);
+    width: min(380px, 45%);
+    min-width: 0;
+}
+
+.pick select {
+    width: 100%;
+    min-width: 0;
+    text-overflow: ellipsis;
 }
 
 /* ========================================
-   12. GRÁFICAS DE RESULTADOS
+   14. CONTENEDOR GENERAL DE GRÁFICAS
 ======================================== */
 
 .visual {
-    padding: 23px 0 10px;
-    min-height: 245px;
+    width: 100%;
+    min-width: 0;
+    min-height: 300px;
+    padding: 20px 0;
+    box-sizing: border-box;
+    overflow-x: auto;
 }
+
+.visual > div {
+    max-width: 100%;
+}
+
+.visual,
+.visual > div {
+    scrollbar-width: thin;
+    scrollbar-color: #b8c9d8 transparent;
+}
+
+.visual::-webkit-scrollbar,
+.visual > div::-webkit-scrollbar {
+    height: 7px;
+}
+
+.visual::-webkit-scrollbar-thumb,
+.visual > div::-webkit-scrollbar-thumb {
+    background: #b8c9d8;
+    border-radius: 10px;
+}
+
+.visual::-webkit-scrollbar-track,
+.visual > div::-webkit-scrollbar-track {
+    background: #f2f5f8;
+    border-radius: 10px;
+}
+
+/* ========================================
+   15. GRÁFICAS DE TENDENCIA SVG
+======================================== */
+
+.visual svg {
+    display: block;
+    height: auto;
+    font-family: Inter, Segoe UI, system-ui, sans-serif;
+    overflow: visible;
+}
+
+.visual svg text {
+    font-variant-numeric: tabular-nums;
+}
+
+.visual svg path {
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.visual svg circle {
+    cursor: crosshair;
+    transition: r .15s ease;
+}
+
+.visual svg circle:hover {
+    r: 7px;
+}
+
+.visual svg circle:focus {
+    outline: none;
+    stroke: #243b53;
+    stroke-width: 3px;
+}
+
+/* Colores disponibles para los servicios */
+
+:root {
+    --color-uci: #2563eb;
+    --color-hospitalizacion: #15803d;
+    --color-cirugia: #ea580c;
+    --color-adherencia: #1683ad;
+}
+
+/* ========================================
+   16. GRÁFICAS DE BARRAS
+   Variables categóricas y distribuciones
+======================================== */
 
 .barrow {
     display: grid;
-    grid-template-columns: minmax(100px, 1.2fr) minmax(80px, 2fr) 72px;
+    grid-template-columns:
+        minmax(130px, 1.2fr)
+        minmax(80px, 2fr)
+        minmax(72px, auto);
     align-items: center;
-    gap: 12px;
-    margin: 13px 0;
+    gap: 14px;
+    margin: 15px 0;
 }
 
 .barlabel {
@@ -410,7 +615,7 @@ header p,
 }
 
 .track {
-    height: 12px;
+    height: 13px;
     border-radius: 7px;
     background: #edf3f9;
     overflow: hidden;
@@ -421,6 +626,7 @@ header p,
     background: #3c89db;
     border-radius: 7px;
     min-width: 0;
+    transition: width .3s ease;
 }
 
 .fill.empty {
@@ -432,46 +638,50 @@ header p,
     font-weight: 700;
     color: #526c84;
     text-align: right;
-}
-
-/* Información inferior de la gráfica */
-
-.foot {
-    border-top: 1px solid #eff2f6;
-    padding-top: 13px;
-    color: #8999a8;
-    font-size: 11px;
+    font-variant-numeric: tabular-nums;
 }
 
 /* ========================================
-   13. DISTRIBUCIÓN POR SERVICIOS
+   17. ADHERENCIA GENERAL Y POR CRITERIO
 ======================================== */
 
-.servicebars {
-    margin-top: 26px;
-}
-
 .service-row {
-    margin-bottom: 21px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    background: #f9fbfd;
+    border: 1px solid #e9eff5;
+    border-radius: 10px;
 }
 
 .service-line {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 8px;
-    font-size: 12px;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 10px;
+    font-size: 13px;
     color: #51657b;
+}
+
+.service-line span {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .service-line strong {
     font-weight: 800;
+    font-size: 16px;
     color: #27415b;
+    text-align: right;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
 }
 
 .service-track {
-    height: 9px;
+    height: 12px;
     border-radius: 10px;
-    background: #eaf0f6;
+    background: #e5edf5;
     overflow: hidden;
 }
 
@@ -479,44 +689,48 @@ header p,
     height: 100%;
     background: #3e8bd9;
     border-radius: 10px;
+    transition: width .3s ease;
+}
+
+.service-row small {
+    display: block;
+    color: #8190a2;
+    font-size: 11px;
+    margin-top: 9px;
+    line-height: 1.5;
 }
 
 /* ========================================
-   14. LECTURA RÁPIDA DE RESULTADOS
+   18. INFORMACIÓN INFERIOR DE LA GRÁFICA
 ======================================== */
 
-.divider {
-    height: 1px;
-    background: #eaf0f5;
-    margin: 26px 0 20px;
-}
-
-h4 {
-    margin: 0 0 11px;
-    font-size: 13px;
-}
-
-.insight {
+.foot {
+    margin-top: 12px;
+    padding: 14px 0 0;
+    border-top: 1px solid #e8edf3;
+    color: #748598;
     font-size: 12px;
-    color: #687b90;
-    line-height: 1.8;
-}
-
-.insight strong {
-    color: #274b6e;
+    line-height: 1.7;
 }
 
 /* ========================================
-   15. ESTADOS SIN INFORMACIÓN
+   19. ESTADOS SIN INFORMACIÓN
 ======================================== */
 
 .empty-state {
-    padding: 45px 16px;
+    padding: 45px 20px;
     text-align: center;
     color: #8b99a8;
     background: #f8fafc;
+    border: 1px dashed #dce5ed;
     border-radius: 10px;
     font-size: 13px;
+}
+
+.empty-state strong {
+    display: block;
+    color: #52677c;
+    margin-bottom: 10px;
 }
 
 .empty-state p {
@@ -526,19 +740,23 @@ h4 {
 }
 
 /* ========================================
-   16. SECCIONES COMPARATIVAS V5
-   - Adherencia por mes
-   - Comparativo de servicios
+   20. COMPARATIVO DE SERVICIOS
 ======================================== */
 
 .compare-row {
-    padding: 14px 0;
+    padding: 16px 0;
     border-bottom: 1px solid #e8edf2;
+}
+
+.compare-row:last-child {
+    border-bottom: 0;
 }
 
 .compare-row strong {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+    color: #29435b;
+    font-size: 14px;
 }
 
 .compare-values {
@@ -548,8 +766,9 @@ h4 {
 }
 
 .compare-values span {
-    padding: 6px 9px;
+    padding: 8px 12px;
     background: #f0f5fa;
+    border: 1px solid #e3ebf3;
     border-radius: 8px;
     font-size: 12px;
     color: #29435b;
@@ -561,27 +780,31 @@ h4 {
     gap: 8px;
     font-size: 13px;
     font-weight: 600;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
+    color: #52677c;
 }
 
 .compare-selector select {
     padding: 10px;
-    max-width: 100%;
+    width: 100%;
+    max-width: 550px;
     border: 1px solid #d9e1eb;
     border-radius: 8px;
-    background: white;
+    background: #fff;
+    color: #29435b;
 }
 
 /* ========================================
-   17. DETALLE DE AUDITORÍAS
+   21. DETALLE DE AUTOCONTROLES
 ======================================== */
 
 .details {
-    background: white;
+    background: #fff;
     border: 1px solid #e5ebf2;
     border-radius: 13px;
     margin-top: 18px;
     box-shadow: 0 4px 20px #132c4906;
+    min-width: 0;
 }
 
 .details summary {
@@ -598,14 +821,20 @@ h4 {
 
 .details summary span {
     float: right;
+    transition: transform .2s ease;
+}
+
+.details[open] summary span {
+    transform: rotate(180deg);
 }
 
 .detail-inner {
     padding: 0 22px 20px;
+    min-width: 0;
 }
 
 /* ========================================
-   18. BUSCADOR DE AUDITORÍAS
+   22. BUSCADOR DE AUTOCONTROLES
 ======================================== */
 
 .detail-tools {
@@ -613,6 +842,7 @@ h4 {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
+    margin-bottom: 12px;
 }
 
 .detail-tools p {
@@ -621,16 +851,20 @@ h4 {
 }
 
 .detail-tools input {
-    max-width: 310px;
+    max-width: 340px;
 }
 
 /* ========================================
-   19. TABLA DE RESULTADOS
+   23. TABLA DE RESULTADOS
 ======================================== */
 
 .tablewrap {
     overflow: auto;
-    max-height: 310px;
+    max-height: 360px;
+    border: 1px solid #edf1f5;
+    border-radius: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #b8c9d8 transparent;
 }
 
 table {
@@ -651,10 +885,15 @@ th {
     background: #f7f9fc;
     position: sticky;
     top: 0;
+    z-index: 1;
 }
 
 td {
     color: #3c536b;
+}
+
+tbody tr:hover {
+    background: #f7fafd;
 }
 
 .muted {
@@ -662,7 +901,7 @@ td {
 }
 
 /* ========================================
-   20. PIE DE PÁGINA
+   24. PIE DE PÁGINA
 ======================================== */
 
 footer {
@@ -670,10 +909,11 @@ footer {
     font-size: 11px;
     margin-top: 22px;
     text-align: center;
+    line-height: 1.6;
 }
 
 /* ========================================
-   21. BOTÓN CERRAR SESIÓN
+   25. BOTÓN CERRAR SESIÓN
 ======================================== */
 
 .logout-btn {
@@ -706,10 +946,33 @@ footer {
 }
 
 /* ========================================
-   22. DISEÑO RESPONSIVE
+   26. ACCESIBILIDAD
 ======================================== */
 
-/* Pantallas medianas y computadores portátiles */
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+    outline: 2px solid #4880ae;
+    outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+    }
+
+}
+
+/* ========================================
+   27. DISEÑO RESPONSIVE
+======================================== */
+
+/* Computadores portátiles */
 
 @media (max-width: 1200px) {
 
@@ -718,15 +981,32 @@ footer {
     }
 
     .filters {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns:
+            repeat(auto-fit, minmax(175px, 1fr));
     }
 
     .kpis {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
     }
+
 }
 
-/* Computadores con pantallas de poca altura */
+/* Pantallas medianas */
+
+@media (max-width: 1000px) {
+
+    .chart-panel {
+        padding: 20px;
+    }
+
+    .pick {
+        width: min(320px, 45%);
+    }
+
+}
+
+/* Computadores con poca altura */
 
 @media (min-width: 851px) and (max-height: 760px) {
 
@@ -759,9 +1039,10 @@ footer {
         margin-top: 8px;
         padding: 8px 12px;
     }
+
 }
 
-/* Tablets y pantallas pequeñas */
+/* Tablets */
 
 @media (max-width: 850px) {
 
@@ -820,42 +1101,148 @@ footer {
     }
 
     .dashboard-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chart-panel {
+        padding: 18px;
+        min-height: 380px;
+    }
+
+    .visual {
+        min-height: 260px;
     }
 
     .filters {
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
     }
 
     header {
-        align-items: start;
+        align-items: flex-start;
     }
 
     h1 {
         font-size: 22px;
     }
+
 }
 
 /* Dispositivos móviles */
 
-@media (max-width: 540px) {
+@media (max-width: 600px) {
 
-    .filters,
+    main {
+        padding: 15px;
+    }
+
+    header {
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    .filters {
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .filters input,
+    .filters select {
+        padding: 9px 7px;
+        font-size: 12px;
+    }
+
     .kpis {
-        grid-template-columns: 1fr;
+        grid-template-columns:
+            repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 24px;
+    }
+
+    .kpis article {
+        padding: 14px;
+        min-height: 115px;
+    }
+
+    .kpis strong {
+        font-size: 26px;
+    }
+
+    .kpi-label {
+        font-size: 11px;
+    }
+
+    .scope-info {
+        gap: 6px;
+    }
+
+    .scope-tag {
+        font-size: 10px;
+        padding: 5px 8px;
     }
 
     .panel-head {
         flex-direction: column;
+        align-items: stretch;
+    }
+
+    .panel-head > div {
+        width: 100%;
+    }
+
+    .panel-head h3 {
+        font-size: 16px;
     }
 
     .pick {
         width: 100%;
     }
 
+    .chart-panel {
+        padding: 15px;
+        min-height: 350px;
+    }
+
+    .visual {
+        padding: 15px 0;
+        min-height: 240px;
+    }
+
     .barrow {
-        grid-template-columns: 100px 1fr 55px;
+        grid-template-columns:
+            minmax(75px, 1fr)
+            minmax(45px, 1fr)
+            minmax(45px, auto);
         gap: 7px;
+    }
+
+    .barlabel,
+    .barvalue {
+        font-size: 11px;
+    }
+
+    .service-row {
+        padding: 12px;
+    }
+
+    .service-line {
+        gap: 10px;
+        font-size: 12px;
+    }
+
+    .service-line strong {
+        font-size: 14px;
+    }
+
+    .foot {
+        font-size: 11px;
     }
 
     .export {
@@ -865,4 +1252,48 @@ footer {
     .detail-tools {
         display: block;
     }
+
+    .detail-tools input {
+        max-width: 100%;
+    }
+
+    .detail-inner {
+        padding: 0 12px 14px;
+    }
+
+    .details summary {
+        padding: 14px;
+    }
+
+    table {
+        min-width: 650px;
+    }
+
+}
+
+/* Dispositivos muy pequeños */
+
+@media (max-width: 380px) {
+
+    .filters,
+    .kpis {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .kpis article {
+        min-height: 100px;
+    }
+
+    .service-line {
+        flex-wrap: wrap;
+    }
+
+    .service-line strong {
+        flex-shrink: 1;
+    }
+
+    .section-heading h2 {
+        font-size: 19px;
+    }
+
 }
