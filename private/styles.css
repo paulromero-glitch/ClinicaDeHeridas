@@ -1297,3 +1297,44 @@ summary:focus-visible {
     }
 
 }
+/* ========================================
+   TOOLTIP DE GRÁFICAS DE TENDENCIA
+======================================== */
+
+.visual .trend-point {
+    cursor: crosshair;
+    outline: none;
+}
+
+.visual .trend-point circle {
+    transition: none;
+}
+
+.visual .trend-tooltip {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .15s ease;
+    filter: drop-shadow(0 4px 8px #102b4833);
+}
+
+.visual .trend-point:hover .trend-tooltip,
+.visual .trend-point:focus .trend-tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+.visual .trend-point:hover .trend-dot,
+.visual .trend-point:focus .trend-dot {
+    r: 8px;
+    stroke: #ffffff;
+    stroke-width: 3px;
+}
+
+.visual .trend-point circle:not(.trend-dot) {
+    r: 15px;
+}
+
+.visual .trend-tooltip text {
+    font-family: Inter, Segoe UI, sans-serif;
+}

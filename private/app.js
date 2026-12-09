@@ -346,7 +346,7 @@ function renderTendencia(series, porcentaje = true) {
                 s => s.items.map(([m]) => m)
             )
         )
-    ].sort();
+    ].filter(m => /^\d{4}-(0[1-9]|1[0-2])$/.test(m)).sort();
 
     if (
         !claves.length ||
@@ -375,7 +375,7 @@ function renderTendencia(series, porcentaje = true) {
         .map(Number);
 
     while (true) {
-        const k = `${anio}-${String(mes).padStart(2, '0')}`;
+        const k = `${String(anio).padStart(4, '0')}-${String(mes).padStart(2, '0')}`;
 
         meses.push(k);
 
@@ -492,20 +492,13 @@ function renderTendencia(series, porcentaje = true) {
             started = true;
 
             dots += `
-                <circle
-                    cx="${x(i)}"
-                    cy="${y(v)}"
-                    r="5"
-                    fill="${s.color}"
-                    stroke="white"
-                    stroke-width="2"
-                    tabindex="0">
-
-                    <title>
-                        ${esc(s.nombre)} · ${m}: ${fmt(v)}
-                    </title>
-
-                </circle>
+                <circle class="trend-dot"
+                    cx="${x(i)}" cy="${y(v)}" r="5"
+                    fill="${s.color}" stroke="white" stroke-width="2"
+                    tabindex="0" data-x="${x(i)}" data-y="${y(v)}"
+                    data-name="${esc(s.nombre)}" data-month="${esc(m)}"
+                    data-value="${esc(fmt(v))}"
+                    aria-label="${esc(s.nombre)} · ${esc(m)}: ${esc(fmt(v))}" />
             `;
         });
 
@@ -562,6 +555,12 @@ function renderTendencia(series, porcentaje = true) {
                 ${grid}
                 ${ticks}
                 ${lines}
+                <g class="trend-tooltip" visibility="hidden" pointer-events="none">
+                    <rect width="210" height="85" rx="10" fill="#102b48" />
+                    <text class="trend-name" x="105" y="19" text-anchor="middle" fill="#c3d3e4" font-size="12" />
+                    <text class="trend-value" x="105" y="49" text-anchor="middle" fill="white" font-size="27" font-weight="800" />
+                    <text class="trend-month" x="105" y="72" text-anchor="middle" fill="#c3d3e4" font-size="12" />
+                </g>
 
             </svg>
         </div>
@@ -576,6 +575,33 @@ function renderTendencia(series, porcentaje = true) {
             ${leyenda}
         </div>
     `;
+    const svg = $('visual').querySelector('svg');
+    const tooltip = svg.querySelector('.trend-tooltip');
+    function mostrar(p) {
+        const px = Number(p.dataset.x), py = Number(p.dataset.y);
+        const tx = Math.max(4, Math.min(W - 214, px - 105));
+        const ty = py >= 100 ? py - 96 : py + 12;
+        tooltip.setAttribute('transform', `translate(${tx}, ${ty})`);
+        tooltip.querySelector('.trend-name').textContent = p.dataset.name;
+        tooltip.querySelector('.trend-value').textContent = p.dataset.value;
+        tooltip.querySelector('.trend-month').textContent = p.dataset.month;
+        tooltip.style.visibility = 'visible';
+        tooltip.style.opacity = '1';
+        p.style.r = '8px';
+    }
+    function ocultar(p) {
+        tooltip.style.visibility = 'hidden';
+        tooltip.style.opacity = '0';
+        p.style.r = '5px';
+    }
+    svg.querySelectorAll('.trend-dot').forEach(p => {
+        p.addEventListener('pointerenter', () => mostrar(p));
+        p.addEventListener('pointerleave', () => ocultar(p));
+        p.addEventListener('focus', () => mostrar(p));
+        p.addEventListener('blur', () => ocultar(p));
+        p.addEventListener('click', () => mostrar(p));
+    });
+
 }
 
 // ==========================================
