@@ -556,10 +556,10 @@ function renderTendencia(series, porcentaje = true) {
                 ${ticks}
                 ${lines}
                 <g class="trend-tooltip" visibility="hidden" pointer-events="none">
-                    <rect width="210" height="85" rx="10" fill="#102b48" />
-                    <text class="trend-name" x="105" y="19" text-anchor="middle" fill="#c3d3e4" font-size="12" />
-                    <text class="trend-value" x="105" y="49" text-anchor="middle" fill="white" font-size="27" font-weight="800" />
-                    <text class="trend-month" x="105" y="72" text-anchor="middle" fill="#c3d3e4" font-size="12" />
+                    <rect width="140" height="62" rx="7" fill="#102b48" />
+                    <text class="trend-name" x="70" y="14" text-anchor="middle" fill="#c3d3e4" font-size="10" />
+                    <text class="trend-value" x="70" y="36" text-anchor="middle" fill="white" font-size="19" font-weight="800" />
+                    <text class="trend-month" x="70" y="53" text-anchor="middle" fill="#c3d3e4" font-size="10" />
                 </g>
 
             </svg>
@@ -579,15 +579,15 @@ function renderTendencia(series, porcentaje = true) {
     const tooltip = svg.querySelector('.trend-tooltip');
     function mostrar(p) {
         const px = Number(p.dataset.x), py = Number(p.dataset.y);
-        const tx = Math.max(4, Math.min(W - 214, px - 105));
-        const ty = py >= 100 ? py - 96 : py + 12;
+        const tx = Math.max(4, Math.min(W - 144, px - 70));
+        const ty = py >= 76 ? py - 72 : py + 10;
         tooltip.setAttribute('transform', `translate(${tx}, ${ty})`);
         tooltip.querySelector('.trend-name').textContent = p.dataset.name;
         tooltip.querySelector('.trend-value').textContent = p.dataset.value;
         tooltip.querySelector('.trend-month').textContent = p.dataset.month;
         tooltip.style.visibility = 'visible';
         tooltip.style.opacity = '1';
-        p.style.r = '8px';
+        p.style.r = '7px';
     }
     function ocultar(p) {
         tooltip.style.visibility = 'hidden';
@@ -872,7 +872,29 @@ function refreshEvaluators() {
 // 17. FILTRAR REGISTROS
 // ==========================================
 
-function rows() {
+function fechaValida(valor) {
+    const fecha = String(valor ?? '').slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return '';
+    const f = new Date(fecha + 'T00:00:00Z');
+    return Number.isFinite(f.getTime()) && f.toISOString().slice(0, 10) === fecha ? fecha : '';
+}
+
+function promedioMensualRegistros(d, base, desde, hasta) {
+    const fechas = base.map(r => fechaValida(r.Fecha_Auditoria)).filter(Boolean).sort();
+    // Si falta un límite, usar el extremo disponible de la selección sin filtro temporal.
+    const inicio = desde || fechas[0];
+    const fin = hasta || fechas.at(-1);
+    if (!inicio || !fin || inicio > fin) return { meses: 0, total: 0, promedio: null };
+    const indice = f => Number(f.slice(0, 4)) * 12 + Number(f.slice(5, 7)) - 1;
+    const meses = indice(fin) - indice(inicio) + 1;
+    const total = d.filter(r => {
+        const f = fechaValida(r.Fecha_Auditoria);
+        return f && f >= inicio && f <= fin;
+    }).length;
+    return { meses, total, promedio: total / meses };
+}
+
+function rows(aplicarFechas = true) {
 
     let d = all.filter(r =>
 
@@ -896,12 +918,11 @@ function rows() {
     const a = $('from').value;
     const b = $('to').value;
 
-    if (a || b) {
-        d = d.filter(r =>
-            r.Fecha_Auditoria &&
-            (!a || r.Fecha_Auditoria >= a) &&
-            (!b || r.Fecha_Auditoria <= b)
-        );
+    if (aplicarFechas && (a || b)) {
+        d = d.filter(r => {
+            const fecha = fechaValida(r.Fecha_Auditoria);
+            return fecha && (!a || fecha >= a) && (!b || fecha <= b);
+        });
     }
 
     return d;
@@ -1059,7 +1080,16 @@ function render() {
         d.map(r => r.ID_Aplicacion).filter(Boolean)
     ).size;
 
-    $('records').textContent = d.length;
+    const mensual = tab === 'mensual' || tab === 'comparativo';
+    $('records-label').textContent = mensual ? 'Promedio mensual de registros' : 'Registros disponibles';
+    if (mensual) {
+        const p = promedioMensualRegistros(d, rows(false), $('from').value, $('to').value);
+        $('records').textContent = p.promedio === null ? '—' : p.promedio.toLocaleString('es-CO', { maximumFractionDigits: 2 });
+        $('records-note').textContent = p.meses ? `${p.total.toLocaleString('es-CO')} registros / ${p.meses} ${p.meses === 1 ? 'mes' : 'meses'}` : 'Sin rango de fechas válido';
+    } else {
+        $('records').textContent = d.length;
+        $('records-note').textContent = 'Autocontroles del mismo servicio';
+    }
 
     let foot =
         'Solo se incluyen autocontroles del personal del mismo servicio. Los datos vacíos no se consideran automáticamente incumplimientos.';
