@@ -879,19 +879,22 @@ function fechaValida(valor) {
     return Number.isFinite(f.getTime()) && f.toISOString().slice(0, 10) === fecha ? fecha : '';
 }
 
-function promedioMensualRegistros(d, base, desde, hasta) {
-    const fechas = base.map(r => fechaValida(r.Fecha_Auditoria)).filter(Boolean).sort();
-    // Si falta un límite, usar el extremo disponible de la selección sin filtro temporal.
-    const inicio = desde || fechas[0];
-    const fin = hasta || fechas.at(-1);
-    if (!inicio || !fin || inicio > fin) return { meses: 0, total: 0, promedio: null };
-    const indice = f => Number(f.slice(0, 4)) * 12 + Number(f.slice(5, 7)) - 1;
-    const meses = indice(fin) - indice(inicio) + 1;
-    const total = d.filter(r => {
-        const f = fechaValida(r.Fecha_Auditoria);
-        return f && f >= inicio && f <= fin;
-    }).length;
-    return { meses, total, promedio: total / meses };
+// Promedios de adherencia por periodo, usando únicamente fechas válidas.
+function promediosAdherencia(d) {
+    const validos = d.filter(r => fechaValida(r.Fecha_Auditoria));
+    const meses = adherenciaMensual(validos).filter(([, a]) => a.porcentaje !== null);
+    const promedio = meses.length
+        ? meses.reduce((sum, [, a]) => sum + a.porcentaje, 0) / meses.length
+        : null;
+    const grupos = new Map();
+    for (const r of validos) {
+        const anio = fechaValida(r.Fecha_Auditoria).slice(0, 4);
+        if (!grupos.has(anio)) grupos.set(anio, []);
+        grupos.get(anio).push(r);
+    }
+    const anuales = [...grupos].sort(([a], [b]) => a.localeCompare(b))
+        .map(([anio, registros]) => [anio, calcularAdherencia(registros)]);
+    return { promedio, meses: meses.length, anuales };
 }
 
 function rows(aplicarFechas = true) {
@@ -1081,14 +1084,19 @@ function render() {
     ).size;
 
     const mensual = tab === 'mensual' || tab === 'comparativo';
-    $('records-label').textContent = mensual ? 'Promedio mensual de registros' : 'Registros disponibles';
+    $('records-label').textContent = mensual ? 'Promedio mensual de adherencia' : 'Registros disponibles';
+    $('annual-kpi').hidden = !mensual;
     if (mensual) {
-        const p = promedioMensualRegistros(d, rows(false), $('from').value, $('to').value);
-        $('records').textContent = p.promedio === null ? '—' : p.promedio.toLocaleString('es-CO', { maximumFractionDigits: 2 });
-        $('records-note').textContent = p.meses ? `${p.total.toLocaleString('es-CO')} registros / ${p.meses} ${p.meses === 1 ? 'mes' : 'meses'}` : 'Sin rango de fechas válido';
+        const p = promediosAdherencia(d);
+        $('records').textContent = formatoAdherencia({ porcentaje: p.promedio });
+        $('records-note').textContent = `${p.meses} ${p.meses === 1 ? 'mes evaluado' : 'meses evaluados'}`;
+        $('annual-values').innerHTML = p.anuales.length
+            ? p.anuales.map(([anio, a]) => `<div class="annual-result"><small>${esc(anio)}</small><strong>${esc(formatoAdherencia(a))}</strong></div>`).join('')
+            : '<small>Sin evaluaciones</small>';
     } else {
         $('records').textContent = d.length;
         $('records-note').textContent = 'Autocontroles del mismo servicio';
+        $('annual-values').textContent = '';
     }
 
     let foot =
