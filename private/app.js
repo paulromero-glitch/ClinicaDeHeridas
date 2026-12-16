@@ -935,32 +935,31 @@ const groups = {
         ]
     ],
 
-    postural: [
-        [
-            'Criterio_R',
-            labels.Criterio_R
-        ],
-        ['__postural_risk', 'Cambios posturales según riesgo Braden'],
-        ...[
-            'S', 'T', 'U', 'V',
-            'W', 'X', 'Y'
-        ].map(k => [
-            'Criterio_' + k,
-            labels['Criterio_' + k]
-        ])
-    ],
-
     prevencion: [
         ['__barriers', 'Barreras de prevención'],
         ['__identification', 'Identificación del riesgo'],
         ['__barriers_risk', 'Barreras de prevención según riesgo Braden'],
-        ...[
-            'N', 'O', 'P', 'Q', 'Z',
-            'AA', 'AB', 'AC',
-            'AD', 'AE', 'AF'
-        ].map(k => [
+        ...['N', 'O', 'P', 'Q'].map(k => [
             'Criterio_' + k,
-            labels['Criterio_' + k]
+            labels['Criterio_' + k] || nombreCriterio('Criterio_' + k)
+        ]),
+        ['Criterio_R', 'Cambios posturales · cumplimiento'],
+        ['__postural_risk', 'Cambios posturales según riesgo Braden'],
+        ...[
+            ['S', 'Sedente en silla'],
+            ['T', 'Cambia de posición de manera independiente'],
+            ['U', 'No adherencia al paquete instruccional'],
+            ['V', 'Deterioro hemodinámico'],
+            ['W', 'Indicación médica'],
+            ['X', 'Indicación quirúrgica'],
+            ['Y', 'Otro motivo']
+        ].map(([k, motivo]) => [
+            'Criterio_' + k,
+            'Motivo de no cumplimiento postural: ' + motivo
+        ]),
+        ...['Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF'].map(k => [
+            'Criterio_' + k,
+            labels['Criterio_' + k] || nombreCriterio('Criterio_' + k)
         ])
     ],
 
@@ -1328,8 +1327,15 @@ function render() {
         d.map(r => r.ID_Aplicacion).filter(Boolean)
     ).size;
 
+    // Listas aplicadas es el único contador general.
+    // El segundo bloque solo aparece cuando muestra un promedio diferente.
     const mensual = tab === 'mensual' || tab === 'comparativo';
-    $('records-label').textContent = mensual ? 'Promedio mensual de adherencia' : 'Registros disponibles';
+    const bloquePromedio = $('records').closest('.kpi-item') || $('records').parentElement;
+    if (bloquePromedio) {
+        bloquePromedio.hidden = !mensual;
+        bloquePromedio.style.display = mensual ? '' : 'none';
+    }
+    $('records-label').textContent = 'Promedio mensual de adherencia';
     $('annual-kpi').hidden = !mensual;
     if (mensual) {
         const p = promediosAdherencia(d);
@@ -1339,8 +1345,8 @@ function render() {
             ? p.anuales.map(([anio, a]) => `<div class="annual-result"><small>${esc(anio)}</small><strong>${esc(formatoAdherencia(a))}</strong></div>`).join('')
             : '<small>Sin evaluaciones</small>';
     } else {
-        $('records').textContent = d.length;
-        $('records-note').textContent = 'Autocontroles del mismo servicio';
+        $('records').textContent = '';
+        $('records-note').textContent = '';
         $('annual-values').textContent = '';
     }
 
@@ -1984,14 +1990,9 @@ const titles = {
         'Escala Braden y valoración de riesgos'
     ],
 
-    postural: [
-        'Cambios posturales',
-        'Cumplimiento y motivos de incumplimiento'
-    ],
-
     prevencion: [
-        'Prevención de lesiones de piel',
-        'Medidas preventivas y cuidados'
+        'Prevención y cuidado',
+        'Medidas preventivas, cambios posturales y motivos de incumplimiento'
     ],
 
     calidad: [
@@ -2005,6 +2006,9 @@ const titles = {
 // ==========================================
 
 function setTab(t) {
+
+    // Compatibilidad con referencias anteriores a la pestaña postural.
+    if (t === 'postural') t = 'prevencion';
 
     if (!groups[t]) return;
 
@@ -2036,6 +2040,10 @@ function setTab(t) {
 // ==========================================
 // 23. EVENTOS DE NAVEGACIÓN
 // ==========================================
+
+// Quitar la pestaña independiente del menú existente, sin editar el HTML.
+// Los criterios y motivos se consultan dentro de Prevención y cuidado.
+document.querySelectorAll('[data-tab="postural"]').forEach(b => b.remove());
 
 document.querySelectorAll('[data-tab]').forEach(b => {
 
