@@ -272,11 +272,12 @@ function clasificarBraden(valor) {
     return n <= 12 ? 'alto' : n <= 14 ? 'moderado' : n <= 18 ? 'bajo' : 'sin';
 }
 
+// Paleta del mapa de calor HUN; verde añadido para distinguir «Sin riesgo».
 const nivelesBraden = [
-    { id: 'alto', nombre: 'Riesgo alto', rango: '6–12', color: '#dc2626' },
-    { id: 'moderado', nombre: 'Riesgo moderado', rango: '13–14', color: '#ca8a04' },
-    { id: 'bajo', nombre: 'Riesgo bajo', rango: '15–18', color: '#16a34a' },
-    { id: 'sin', nombre: 'Sin riesgo', rango: '19–23', color: '#64748b' }
+    { id: 'alto', nombre: 'Riesgo alto', rango: '6–12', color: '#EF7D30' },
+    { id: 'moderado', nombre: 'Riesgo moderado', rango: '13–14', color: '#A6A6A6' },
+    { id: 'bajo', nombre: 'Riesgo bajo', rango: '15–18', color: '#FFC000' },
+    { id: 'sin', nombre: 'Sin riesgo', rango: '19–23', color: '#70AD47' }
 ];
 
 const criteriosIdentificacion = [
@@ -395,7 +396,7 @@ function renderAdherenciaPorRiesgo(d, criterios = criteriosAdherencia) {
                 </div>
             </section>`).join('')}
         </div>${notaBraden(resumen)}`;
-    return 'Cada gráfica representa un criterio dentro de una categoría de riesgo. Numerador: respuestas positivas; denominador: respuestas positivas y negativas válidas de ese criterio y grupo. ' + aclaracionBraden;
+    return 'Los encabezados identifican el riesgo con la paleta del mapa HUN. Las donas conservan azul para cumplimiento y rojo para incumplimiento. Numerador: respuestas positivas; denominador: respuestas positivas y negativas válidas de ese criterio y grupo. ' + aclaracionBraden;
 }
 
 function renderRiesgoPorServicio(d) {
@@ -2252,94 +2253,6 @@ iniciarControl();
 refreshEvaluators();
 
 setTab('general');
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
