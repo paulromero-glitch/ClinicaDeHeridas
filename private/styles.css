@@ -1352,3 +1352,494 @@ summary:focus-visible {
 #annual-kpi[hidden] { display: none !important; }
 .annual-result { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .kpis .annual-result strong { font-size: 21px; margin: 3px 0; }
+
+/* Donas de adherencia por criterio: estilos aislados. */
+.donut-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+.donut-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin-bottom:18px; color:#52677c; font-size:12px; }
+.donut-legend span, .donut-counts span { display:flex; align-items:center; gap:6px; }
+.donut-legend i, .donut-counts i { display:inline-block; width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+.donut-good { background:#1683ad; }
+.donut-bad { background:#dc7777; }
+.donut-empty { background:#e2e8f0; }
+.donut-card { position:relative; min-width:0; display:flex; flex-direction:column; align-items:center; gap:12px; padding:16px; border:1px solid #e5ebf2; border-radius:12px; background:#f9fbfd; }
+.donut-card h4 { margin:0; font-size:13px; color:#29435b; text-align:center; overflow-wrap:anywhere; flex:1; }
+.donut-chart { width:min(150px,100%); aspect-ratio:1; border-radius:50%; display:grid; place-items:center; }
+.donut-center { width:74%; height:74%; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; }
+.donut-center strong { font-size:clamp(17px,2vw,25px); color:#245781; font-variant-numeric:tabular-nums; }
+.donut-center small { font-size:10px; color:#52677c; }
+.donut-counts { display:grid; gap:5px; width:100%; font-size:12px; color:#52677c; }
+.donut-counts b { margin-left:auto; color:#29435b; }
+.donut-note { font-size:11px; color:#52677c; text-align:center; }
+.donut-tip { position:absolute; z-index:2; top:50%; left:50%; transform:translate(-50%,-50%); width:max-content; max-width:95%; padding:9px 12px; border-radius:7px; background:#102b48; color:#fff; font-size:11px; text-align:center; opacity:0; visibility:hidden; pointer-events:none; }
+.donut-card:hover .donut-tip, .donut-card:focus-visible .donut-tip { opacity:1; visibility:visible; }
+.donut-card:focus-visible { outline:2px solid #4880ae; outline-offset:2px; }
+@media(max-width:1100px) { .donut-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) { .donut-grid { grid-template-columns:1fr; } }
+
+/* Distribución de riesgo Braden */
+.braden-chart-layout {display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1.3fr);gap:30px;align-items:center;padding:16px;}
+.braden-ring {width:min(260px,100%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto;}
+.braden-ring .donut-center {width:72%;height:72%;}
+.braden-ring strong {font-size:32px;}
+.braden-legend {display:grid;gap:12px;min-width:0;}
+.braden-level {display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid #e5ebf2;color:#29435b;}
+.braden-level i {width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+.braden-level div {flex:1;min-width:0;}
+.braden-level small {display:block;color:#52677c;font-size:12px;}
+.braden-level b {font-variant-numeric:tabular-nums;white-space:nowrap;}
+.braden-excluded {text-align:center;color:#52677c;font-size:12px;margin-top:12px;}
+@media(max-width:750px){.braden-chart-layout{grid-template-columns:1fr;gap:16px;padding:4px;}}
+
+/* ========================================
+   RESUMEN GENERAL · BRADEN Y ADHERENCIA
+   Gráficas individuales compactas
+======================================== */
+
+/* Leyenda compartida y donas de criterio */
+.donut-legend {
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.donut-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+    gap: 10px;
+}
+
+.donut-card {
+    padding: 11px;
+    gap: 8px;
+    min-width: 0;
+}
+
+.donut-card h4 {
+    font-size: 12px;
+    line-height: 1.35;
+    min-height: 32px;
+}
+
+.donut-chart {
+    width: min(100px, 100%);
+}
+
+.donut-chart .donut-center strong {
+    font-size: 17px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.donut-chart .donut-center small {
+    font-size: 9px;
+    line-height: 1.2;
+}
+
+.donut-counts {
+    font-size: 11px;
+    gap: 3px;
+}
+
+.donut-note {
+    font-size: 10px;
+    line-height: 1.4;
+}
+
+/* Anillo pequeño con dato individual dentro. */
+.mini-donut {
+    width: 76px;
+    height: 76px;
+    flex: 0 0 auto;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: 0 auto;
+}
+
+.mini-donut-center {
+    width: 78%;
+    height: 78%;
+    display: grid;
+    place-items: center;
+    background: #fff;
+    border-radius: 50%;
+}
+
+.mini-donut-center strong {
+    color: #245781;
+    font-size: 13px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Cuatro tarjetas de riesgo, con cantidad y porcentaje. */
+.risk-card-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.risk-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 12px 8px;
+    border: 1px solid #e5ebf2;
+    border-top: 3px solid var(--risk-color);
+    border-radius: 10px;
+    background: #f9fbfd;
+    text-align: center;
+}
+
+.risk-card h4 {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    margin: 0;
+    color: #29435b;
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.risk-card small {
+    color: #52677c;
+    font-size: 10px;
+}
+
+.risk-card .mini-donut {
+    width: 90px;
+    height: 90px;
+    margin: 4px auto;
+}
+
+.risk-card .mini-donut-center strong {
+    font-size: 16px;
+}
+
+.risk-count {
+    font-size: 20px;
+    line-height: 1.15;
+    color: #245781;
+    font-variant-numeric: tabular-nums;
+}
+
+.risk-swatch {
+    display: inline-block;
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--risk-color);
+}
+
+/* Adherencia por criterio y por categoría de riesgo.
+   Una fila por criterio; 4 donas que conservan el dato individual. */
+.risk-matrix {
+    display: grid;
+    gap: 10px;
+}
+
+.risk-matrix-row {
+    display: grid;
+    grid-template-columns: minmax(120px, .92fr) minmax(0, 4fr);
+    align-items: stretch;
+    gap: 10px;
+    background: #f7f9fc;
+    border: 1px solid #e4ebf2;
+    border-radius: 12px;
+    padding: 10px;
+}
+
+.risk-matrix-row > h4 {
+    align-self: center;
+    margin: 0;
+    padding: 0 4px;
+    color: #29435b;
+    font-size: 13px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.risk-matrix-cells {
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.risk-matrix-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    min-width: 0;
+    padding: 8px 5px;
+    background: #fff;
+    border: 1px solid #e5ebf2;
+    border-top: 2px solid var(--risk-color);
+    border-radius: 8px;
+    text-align: center;
+}
+
+.risk-matrix-cell:focus-visible {
+    outline: 2px solid #4880ae;
+    outline-offset: 2px;
+}
+
+.risk-cell-name {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #29435b;
+    font-weight: 700;
+    min-height: 28px;
+    line-height: 1.2;
+}
+
+.risk-cell-count {
+    color: #29435b;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+
+.risk-matrix-cell small {
+    color: #52677c;
+    font-size: 10px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.risk-matrix-cell .risk-cell-excluded {
+    color: #64748b;
+    font-size: 10px;
+}
+
+/* Comparación de riesgo entre servicios. */
+.risk-service-group {
+    padding: 0 0 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #e5ebf2;
+}
+
+.risk-service-group:last-child {
+    padding-bottom: 0;
+    margin-bottom: 0;
+    border-bottom: 0;
+}
+
+.risk-service-group > h4 {
+    font-size: 14px;
+    margin: 0 0 10px;
+    color: #29435b;
+}
+
+.braden-excluded {
+    margin: 12px 0 0;
+    font-size: 11px;
+    color: #52677c;
+    text-align: center;
+}
+
+/* Adaptación a tabletas y pantallas pequeñas. */
+@media (max-width: 1150px) {
+    .risk-matrix-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+    }
+    .risk-matrix-row > h4 {
+        padding: 2px 4px;
+    }
+}
+
+@media (max-width: 650px) {
+    .risk-card-grid,
+    .risk-matrix-cells {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .risk-card .mini-donut {
+        width: 82px;
+        height: 82px;
+    }
+    .donut-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .donut-card {
+        padding: 9px 7px;
+    }
+    .donut-card h4 {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 340px) {
+    .donut-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
