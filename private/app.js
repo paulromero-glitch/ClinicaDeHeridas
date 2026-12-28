@@ -388,7 +388,8 @@ function nombreBraden(valor) {
 }
 
 function miniDona(pct, color, texto, resto = '#e2e8f0') {
-    const fondo = pct === null ? '#e2e8f0' :
+    const fondo = pct === null ? '#f1f5f9' :
+        pct === 0 ? resto : pct === 100 ? color :
         `conic-gradient(${color} 0% ${pct}%, ${resto} ${pct}% 100%)`;
     return `<div class="mini-donut" style="background:${fondo}" role="img" aria-label="${esc(texto)}">
         <div class="mini-donut-center"><strong>${esc(porcentajeTexto(pct))}</strong></div>
@@ -427,7 +428,7 @@ function celdaAdherenciaRiesgo(nivel, a, criterio) {
     const detalle = `${nombreCriterio(criterio)} · ${nivel.nombre}: ${entero(a.numerador)} de ${entero(a.denominador)} evaluaciones positivas; ${entero(a.excluidos)} excluidas`;
     return `<div class="risk-matrix-cell" style="--risk-color:${nivel.color}" tabindex="0" title="${esc(detalle)}">
         <div class="risk-cell-name"><i class="risk-swatch"></i>${nivel.nombre}</div>
-        ${miniDona(a.porcentaje, '#1683ad', detalle, '#dc7777')}
+        ${miniDona(a.porcentaje, nivel.color, detalle, '#e5e7eb')}
         <strong class="risk-cell-count">${entero(a.numerador)} / ${entero(a.denominador)}</strong>
         <small>${a.porcentaje === null ? 'Sin evaluaciones' : 'Cumple / evaluados'}</small>
         <small class="risk-cell-excluded">${entero(a.excluidos)} sin respuesta válida</small>
@@ -437,10 +438,14 @@ function celdaAdherenciaRiesgo(nivel, a, criterio) {
 function renderAdherenciaPorRiesgo(d, criterios = criteriosAdherencia) {
     const resumen = resumenBraden(d);
     $('visual').innerHTML = `
-        <div class="donut-legend">
-            <span><i class="donut-good"></i> Cumple</span>
-            <span><i class="donut-bad"></i> No cumple</span>
-            <span><i class="donut-empty"></i> Sin evaluaciones</span>
+        <div class="donut-legend" aria-label="Leyenda de cumplimiento por riesgo">
+            <span style="display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap">
+                ${nivelesBraden.map(n => `<i title="${esc(n.nombre)}" aria-hidden="true"
+                    style="display:inline-block;width:11px;height:11px;border-radius:3px;background:${n.color}"></i>`).join('')}
+                Cumple (color del riesgo)
+            </span>
+            <span><i style="background:#e5e7eb;outline:1px solid #cbd5e1"></i> No cumple</span>
+            <span><i style="background:#f1f5f9;outline:1px solid #cbd5e1"></i> Sin evaluaciones (—)</span>
         </div>
         <div class="risk-matrix">${criterios.map(k => `
             <section class="risk-matrix-row">
@@ -453,7 +458,7 @@ function renderAdherenciaPorRiesgo(d, criterios = criteriosAdherencia) {
                 </div>
             </section>`).join('')}
         </div>${notaBraden(resumen)}`;
-    return 'Los encabezados identifican el riesgo con la paleta Braden: alto rojo, moderado amarillo, bajo verde y sin riesgo gris. Las donas conservan azul para cumplimiento y rojo para incumplimiento. Numerador: respuestas positivas; denominador: respuestas positivas y negativas válidas de ese criterio y grupo. ' + aclaracionBraden;
+    return 'Los encabezados identifican el riesgo con la paleta Braden: alto rojo, moderado amarillo, bajo verde y sin riesgo gris. La parte de cumplimiento de cada dona utiliza el color de su nivel de riesgo; la parte de incumplimiento se muestra en gris claro. El símbolo — indica que no hay evaluaciones válidas. Numerador: respuestas positivas; denominador: respuestas positivas y negativas válidas de ese criterio y grupo. ' + aclaracionBraden;
 }
 
 function renderRiesgoPorServicio(d) {
@@ -979,8 +984,8 @@ const groups = {
     ],
 
     identificacion: [
-        ['__identification', 'Cumplimiento de identificación'],
         ['__identification_risk', 'Identificación según riesgo Braden'],
+        ['__identification', 'Cumplimiento de identificación'],
         ['Criterio_N', nombreVariable('Criterio_N')],
         ['Criterio_O', nombreVariable('Criterio_O')],
         ['Criterio_P', nombreVariable('Criterio_P')],
@@ -1000,8 +1005,8 @@ const groups = {
     ],
 
     higiene: [
-        ['__hygiene', 'Adherencia: ropa limpia, seca y sin arrugas'],
         ['__hygiene_risk', 'Higiene según riesgo Braden'],
+        ['__hygiene', 'Adherencia: ropa limpia, seca y sin arrugas'],
         ['Criterio_Z', nombreVariable('Criterio_Z')],
         ['Criterio_AA', nombreVariable('Criterio_AA')],
         ['Criterio_AB', nombreVariable('Criterio_AB')],
@@ -1009,8 +1014,8 @@ const groups = {
     ],
 
     prevencion: [
-        ['__prevention', 'Adherencia de prevención y cuidado'],
         ['__prevention_risk', 'Prevención y cuidado según riesgo Braden'],
+        ['__prevention', 'Adherencia de prevención y cuidado'],
         ['Criterio_AD', nombreVariable('Criterio_AD')],
         ['Criterio_AE', nombreVariable('Criterio_AE')],
         ['Criterio_AF', nombreVariable('Criterio_AF')]
@@ -1315,6 +1320,74 @@ function contenidoTorta(items, { etiquetaTotal = 'Total', compacto = false } = {
 
 function renderPie(items, { etiquetaTotal = 'Total' } = {}) {
     $('visual').innerHTML = contenidoTorta(items, { etiquetaTotal });
+}
+
+// En el cruce individual, las respuestas afirmativas utilizan el color
+// del riesgo y las negativas gris claro. No se reinterpretan como adherencia
+// las preguntas descriptivas ni los motivos. La ausencia de respuesta
+// utiliza un tono distinto al gris de «Sin riesgo» y al de respuesta negativa.
+function colorRespuestaPorRiesgo(label, nivel, colorOriginal) {
+    const texto = normalizarTexto(label);
+    if (['yes', 'si', 'checked', 'check', 'cumple'].includes(texto)) return nivel.color;
+    if (['no', 'unchecked', 'no cumple'].includes(texto)) return '#e5e7eb';
+    if (['sin respuesta', 'sin puntaje', 'sin evaluaciones', 'sin dato', 'no aplica', 'n/a'].includes(texto)) return '#64748b';
+    // Otras categorías descriptivas conservan su color propio.
+    return colorOriginal;
+}
+
+// Cruce de cada pregunta clínica con el Total_Braden del mismo registro.
+// Las respuestas se muestran tal como llegan de REDCap; no se convierten
+// automáticamente en adherencia (por ejemplo, uso de pañal o motivos).
+function renderVariablePorRiesgo(d, key) {
+    const resumen = resumenBraden(d);
+
+    // Mantener el orden de respuesta y las categorías de la torta general.
+    // En cada grupo, los colores afirmativo/negativo se ajustan a su riesgo.
+    const categorias = counts(d, key).map(([label, n], i) => [
+        label, n, colorTorta(label, i)
+    ]);
+
+    const tarjetas = nivelesBraden.map(nivel => {
+        const grupo = resumen.grupos[nivel.id];
+        const frecuencias = new Map(counts(grupo, key));
+        const items = categorias.map(([label, , color]) => [
+            label, frecuencias.get(label) || 0, colorRespuestaPorRiesgo(label, nivel, color)
+        ]);
+
+        return `<article class="pe1167-braden-pie-card"
+                style="background:#fff;min-width:0;border:1px solid #dce5ed;border-top:5px solid ${nivel.color};border-radius:12px;padding:15px">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <span aria-hidden="true" style="width:11px;height:11px;border-radius:50%;background:${nivel.color}"></span>
+                <h4 style="margin:0;color:#243b53;font-size:15px">${esc(nivel.nombre)}</h4>
+            </div>
+            <p style="margin:6px 0 4px;color:#52677c;font-size:12px">${esc(nivel.rango)} puntos de Braden</p>
+            ${contenidoTorta(items, { etiquetaTotal: 'Registros del grupo', compacto: true })}
+        </article>`;
+    }).join('');
+
+    $('visual').innerHTML = `
+        <section aria-label="Respuestas según escala de Braden">
+            <h4 style="font-size:16px;color:#243b53;margin:0 0 6px">Respuestas según riesgo de Braden</h4>
+            <p style="font-size:12px;color:#52677c;margin:0 0 16px">
+                Cada torta usa como denominador los registros de su categoría de riesgo.
+                Las respuestas afirmativas utilizan el color del riesgo y las negativas gris claro. Las respuestas faltantes se muestran en gris azulado; otras categorías conservan su propio color.
+            </p>
+            ${resumen.total === 0 ? '<p class="empty-state">No hay puntajes Braden válidos en esta selección. Verifica que REDCap esté enviando el campo Total_Braden.</p>' : ''}
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px">
+                ${tarjetas}
+            </div>
+            ${notaBraden(resumen)}
+        </section>
+        <section aria-label="Distribución general de respuestas"
+                 style="border-top:1px solid #dce5ed;margin-top:26px;padding-top:18px">
+            <h4 style="font-size:16px;color:#243b53;margin:0 0 6px">Distribución general de respuestas</h4>
+            <p style="font-size:12px;color:#52677c;margin:0 0 12px">
+                Incluye todos los registros filtrados, incluso los que no tienen un puntaje válido.
+            </p>
+            ${contenidoTorta(categorias, { etiquetaTotal: 'Registros seleccionados' })}
+        </section>`;
+
+    return 'Distribución por respuesta dentro de cada nivel de Braden. El color del riesgo representa las respuestas afirmativas y el gris claro las negativas, sin cambiar el significado de los datos. Las respuestas vacías se conservan como categoría descriptiva y no equivalen a incumplimiento. Los registros sin puntaje o con puntaje inválido se excluyen únicamente del cruce por riesgo. ' + aclaracionBraden;
 }
 
 // ==========================================
@@ -1892,13 +1965,17 @@ function render() {
 
     else {
 
-        renderPie(counts(d, key), { etiquetaTotal: 'Registros' });
+        if (key.startsWith('Criterio_')) {
+            foot = renderVariablePorRiesgo(d, key);
+        } else {
+            renderPie(counts(d, key), { etiquetaTotal: 'Registros' });
+        }
 
         if (['Criterio_S', 'Criterio_T', 'Criterio_U', 'Criterio_V', 'Criterio_W', 'Criterio_X', 'Criterio_Y'].includes(key)) {
-            foot = 'Distribución descriptiva de respuestas del motivo. Es una pregunta condicional; los registros vacíos o no aplicables no equivalen a incumplimiento.';
+            foot += ' Distribución descriptiva de respuestas del motivo. Es una pregunta condicional; los registros vacíos o no aplicables no equivalen a incumplimiento.';
         }
         if (['Criterio_AA', 'Criterio_AB', 'Criterio_AC'].includes(key)) {
-            foot = 'Distribución descriptiva de respuestas. El uso de pañal, su indicación y sus condiciones no se incorporan automáticamente al cálculo de adherencia.';
+            foot += ' Distribución descriptiva de respuestas. El uso de pañal, su indicación y sus condiciones no se incorporan automáticamente al cálculo de adherencia.';
         }
 
         if (key === 'Servicio') {
@@ -1939,7 +2016,9 @@ function render() {
         $('variable').selectedOptions[0]?.textContent ||
         'Resultados';
 
-    $('chartdesc').textContent = ({
+    $('chartdesc').textContent = key.startsWith('Criterio_')
+        ? 'Distribución general y por nivel de riesgo Braden'
+        : ({
         '__compare_count': 'Aplicaciones distintas por servicio',
         '__monthly_apps': 'Listas aplicadas por mes · 2026–2027',
         '__barriers': 'Cumplimiento individual de las medidas preventivas',
@@ -2338,6 +2417,3 @@ iniciarControl();
 refreshEvaluators();
 
 setTab('general');
-
-
-
