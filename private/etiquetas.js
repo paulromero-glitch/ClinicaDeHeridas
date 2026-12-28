@@ -1,1 +1,40 @@
-window.PE1167_LABELS={"ID_Aplicacion": "Identificador", "Tipo_Control": "Tipo de Control", "Evaluador_Autocontrol": "Evaluador Autocontrol", "Personal_Diligencia": "Personal que diligencia:", "Valoracion_Riesgos": "Paquete Instruccional a Verificar  (choice=Valoración de Riesgos)", "Criterio_N": "¿Está marcado en el tablero?", "Criterio_O": "¿Está marcado en la manilla?", "Criterio_P": "¿Está marcado en el formato de recibo y entrega de turno?", "Criterio_Q": "¿Está marcado en la tarjeta de administración de medicamentos?", "Criterio_R": "¿Cumple con la posición según el reloj de cambios posturales?", "Criterio_S": "Motivo por el cual no cumple con los cambios posturales  (choice=Sedente en silla)", "Criterio_T": "Motivo por el cual no cumple con los cambios posturales  (choice=Cambia de posición de manera independiente)", "Criterio_U": "Motivo por el cual no cumple con los cambios posturales  (choice=No adherencia al paquete instruccional)", "Criterio_V": "Motivo por el cual no cumple con los cambios posturales  (choice=Deterioro hemodinámico)", "Criterio_W": "Motivo por el cual no cumple con los cambios posturales  (choice=Indicación medica)", "Criterio_X": "Motivo por el cual no cumple con los cambios posturales  (choice=Indicación quirúrgica)", "Criterio_Y": "Motivo por el cual no cumple con los cambios posturales  (choice=Otro)", "Criterio_Z": "¿Se mantiene la ropa de cama y/o del usuario limpia, seca y sin arrugas?", "Criterio_AA": "¿Paciente esta usando pañal?", "Criterio_AB": "¿El uso de pañal está indicado en el paciente?", "Criterio_AC": "Condiciones del pañal:", "Criterio_AD": "¿Cuenta con apósitos multicapa en zona sacra y talocrural?", "Criterio_AE": "Durante procedimiento quirúrgico ¿utilizan aditamentos liberadores de presión?", "Criterio_AF": "¿Los profesionales tratantes le explicaron al paciente o familiar estrategias para evitar el riesgo de lesiones por presión?", "Servicio": "Servicio homologado", "Fecha_Auditoria": "Fecha de auditoría (no disponible)", "Aplicacion_Contable": "Aplicación contable"};
+// Etiquetas completas de PE1167. No cambiar las claves internas de REDCap.
+window.PE1167_LABELS = {
+    "ID_Aplicacion": "Identificador",
+    "Tipo_Control": "Tipo de Control",
+    "Evaluador_Autocontrol": "Evaluador Autocontrol",
+    "Personal_Diligencia": "Personal que diligencia:",
+    "Valoracion_Riesgos": "Paquete Instruccional a Verificar: Valoración de Riesgos",
+    "Percepcion_Sensorial": "Percepción sensorial",
+    "Humedad": "Humedad",
+    "Actividad_Fisica": "Actividad física",
+    "Movilidad": "Movilidad",
+    "Nutricion": "Nutrición",
+    "Friccion": "Fricción y deslizamiento",
+    "Total_Braden": "Total riesgo LPP - Escala Braden",
+    "Criterio_N": "¿Está marcado en el tablero?",
+    "Criterio_O": "¿Está marcado en la manilla?",
+    "Criterio_P": "¿Está marcado en el formato de recibo y entrega de turno?",
+    "Criterio_Q": "¿Está marcado en la tarjeta de administración de medicamentos?",
+    "Criterio_R": "¿Cumple con la posición según el reloj de cambios posturales?",
+    "Criterio_S": "Motivo por el cual no cumple con los cambios posturales: Sedente en silla",
+    "Criterio_T": "Motivo por el cual no cumple con los cambios posturales: Cambia de posición de manera independiente",
+    "Criterio_U": "Motivo por el cual no cumple con los cambios posturales: No adherencia al paquete instruccional",
+    "Criterio_V": "Motivo por el cual no cumple con los cambios posturales: Deterioro hemodinámico",
+    "Criterio_W": "Motivo por el cual no cumple con los cambios posturales: Indicación médica",
+    "Criterio_X": "Motivo por el cual no cumple con los cambios posturales: Indicación quirúrgica",
+    "Criterio_Y": "Motivo por el cual no cumple con los cambios posturales: Otro",
+    "Criterio_Z": "¿Se mantiene la ropa de cama y/o del usuario limpia, seca y sin arrugas?",
+    "Criterio_AA": "¿El paciente está usando pañal?",
+    "Criterio_AB": "¿El uso de pañal está indicado en el paciente?",
+    "Criterio_AC": "Condiciones del pañal:",
+    "Criterio_AD": "¿Cuenta con apósitos multicapa en zona sacra y talocrural?",
+    "Criterio_AE": "Durante procedimiento quirúrgico ¿utilizan aditamentos liberadores de presión?",
+    "Criterio_AF": "¿Los profesionales tratantes le explicaron al paciente o familiar estrategias para evitar el riesgo de lesiones por presión?",
+    "Servicio": "Servicio homologado",
+    "Fecha_Auditoria": "Fecha de auditoría (no disponible)",
+    "Aplicacion_Contable": "Aplicación contable"
+};
+
+a
+

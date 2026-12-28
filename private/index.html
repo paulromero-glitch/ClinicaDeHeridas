@@ -1,5 +1,4 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 
 <head>
@@ -340,6 +339,31 @@
 
         }
 
+        /* Tarjetas y cruces de riesgo de Braden. El color se recibe desde app.js. */
+        .risk-card-grid, .risk-matrix-cells {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+            gap: 12px;
+        }
+        .risk-card, .risk-matrix-cell {
+            display: flex; flex-direction: column; align-items: center; gap: 7px;
+            text-align: center; padding: 16px 10px; min-width: 0;
+            background: #fff; border: 1px solid #dce5ed;
+            border-top: 4px solid var(--risk-color); border-radius: 9px;
+        }
+        .risk-card h4, .risk-cell-name { margin: 0; color: #243b53; font-size: 13px; font-weight: 700; }
+        .risk-card small, .risk-matrix-cell small { color: #52677c; font-size: 11px; }
+        .risk-swatch { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--risk-color); margin-right: 6px; }
+        .risk-count { font-size: 23px; color: #243b53; }
+        .risk-cell-count { font-size: 16px; color: #243b53; }
+        .mini-donut { width: 108px; height: 108px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; }
+        .mini-donut-center { width: 78px; height: 78px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 17px; color: #243b53; }
+        .risk-matrix { display: grid; gap: 18px; }
+        .risk-matrix-row > h4, .risk-service-group > h4 { margin: 0 0 10px; color: #243b53; }
+        .risk-service-group + .risk-service-group { margin-top: 22px; }
+        .braden-excluded { color: #52677c; font-size: 12px; margin: 12px 0; }
+        .sidebar #menu { min-height: 0; overflow-y: auto; }
+
     </style>
 
 </head>
@@ -375,87 +399,43 @@
 
             <!-- Menú de navegación -->
 
-            <nav id="menu">
-
-                <button
-                    type="button"
-                    data-tab="general"
-                    class="active"
-                >
-
-                    <span>▦</span>
-
+            <nav id="menu" aria-label="Secciones del tablero">
+                <button type="button" data-tab="general" class="active" aria-current="page">
+                    <span aria-hidden="true">▦</span>
                     Resumen general
-
                 </button>
-
-                <button
-                    type="button"
-                    data-tab="mensual"
-                >
-
-                    <span>↗</span>
-
+                <button type="button" data-tab="mensual">
+                    <span aria-hidden="true">↗</span>
                     Adherencia por mes
-
                 </button>
-
-                
+                <button type="button" data-tab="riesgo">
+                    <span aria-hidden="true">◈</span>
+                    Escala de Braden
                 </button>
-
-                <button
-                    type="button"
-                    data-tab="riesgo"
-                >
-
-                    <span>◈</span>
-
-                    Escala de Braden 
-
+                <button type="button" data-tab="identificacion">
+                    <span aria-hidden="true">✓</span>
+                    Identificación del riesgo
                 </button>
-
-                <button
-                    type="button"
-                    data-tab="postural"
-                >
-
-                    <span>↗</span>
-
+                <button type="button" data-tab="postural">
+                    <span aria-hidden="true">↗</span>
                     Cambios posturales
-
                 </button>
-
-                <button
-                    type="button"
-                    data-tab="prevencion"
-                >
-
-                    <span>✚</span>
-
+                <button type="button" data-tab="higiene">
+                    <span aria-hidden="true">◉</span>
+                    Higiene y control de humedad
+                </button>
+                <button type="button" data-tab="prevencion">
+                    <span aria-hidden="true">✚</span>
                     Prevención y cuidado
-
                 </button>
-
-                <button
-                    type="button"
-                    data-tab="calidad"
-                >
-
-                    <span>◫</span>
-
+                <button type="button" data-tab="calidad">
+                    <span aria-hidden="true">◫</span>
                     Calidad de datos
-
                 </button>
-                <button
-                    type="button"
-                    data-tab="comparativo"
-                >
-
-                    <span>⇄</span>
-
+                <button type="button" data-tab="comparativo">
+                    <span aria-hidden="true">⇄</span>
                     Comparativo de servicios
-
-
+                </button>
             </nav>
 
             <!-- Información del proyecto -->
@@ -954,7 +934,8 @@
          10. ARCHIVOS JAVASCRIPT
     ========================================= -->
 
-    <!-- Datos del dashboard -->
+    <!-- Fuente existente del dashboard (debe definir window.PE1167_DATA).
+         Si REDCap ya se carga por otra vía, conserva esa integración y ajusta esta ruta. -->
 
     <script src="datos.js"></script>
 
@@ -973,3 +954,6 @@
 </body>
 
 </html>
+
+
+

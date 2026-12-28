@@ -1,238 +1,405 @@
+/* ======================================================
+   LOGIN HUN — Programa de Piel Sana
+   ====================================================== */
 
-/* ========================================
-   01. CONFIGURACIÓN GENERAL
-======================================== */
+:root {
+    color-scheme: light;
+    --navy: #0b294a;
+    --blue: #1767a4;
+    --blue-dark: #114d80;
+    --blue-light: #8ccaf0;
+    --ink: #142c44;
+    --muted: #586b7c;
+    --line: #d8e2eb;
+    --surface: #eef3f7;
+    --white: #ffffff;
+}
 
 * {
     box-sizing: border-box;
 }
 
-body {
-    margin: 0;
-    min-height: 100vh;
-    min-height: 100dvh;
-    display: grid;
-    place-items: center;
-    background: #102b48;
-    font: 15px/1.5 system-ui, sans-serif;
-    color: #1b2d43;
-    padding: 20px;
-}
-
-/* ========================================
-   02. CONTENEDOR DEL LOGIN
-======================================== */
-
-main {
-    width: min(420px, 100%);
-    background: #ffffff;
-    border-radius: 18px;
-    padding: 32px;
-    box-shadow: 0 12px 50px #0003;
-}
-
-/* ========================================
-   03. LOGO INSTITUCIONAL HUN
-======================================== */
-
-img {
-    display: block;
-    width: 160px;
-    max-width: 100%;
-    height: auto;
-    object-fit: contain;
-    margin: 0 auto 20px;
-}
-
-/* ========================================
-   04. TÍTULOS Y DESCRIPCIONES
-======================================== */
-
-h1,
-p {
-    text-align: center;
-}
-
-h1 {
-    font-size: 24px;
-    font-weight: 700;
-    margin: 0 0 8px;
-    color: #102b48;
-}
-
-p {
-    color: #64758b;
-    margin: 10px 0 18px;
-}
-
-/* ========================================
-   05. ETIQUETAS DEL FORMULARIO
-======================================== */
-
-label {
-    display: block;
-    font-weight: 600;
-    margin: 15px 0 6px;
-    color: #1b2d43;
-}
-
-/* ========================================
-   06. CAMPOS DE ENTRADA
-======================================== */
-
-input,
-button {
-    width: 100%;
-    padding: 12px;
-    border-radius: 8px;
-    font: inherit;
-}
-
-input {
-    min-height: 46px;
-    border: 1px solid #dbe4ee;
-    background: #ffffff;
-    color: #1b2d43;
-    outline: none;
-    transition: border-color .2s ease,
-                box-shadow .2s ease;
-}
-
-input:focus {
-    border-color: #2682d8;
-    box-shadow: 0 0 0 3px #2682d815;
-}
-
-input::placeholder {
-    color: #94a3b8;
-}
-
-/* ========================================
-   07. BOTÓN PRINCIPAL
-======================================== */
-
-button {
-    border: 0;
-    background: #2682d8;
-    color: #ffffff;
-    font-weight: 700;
-    margin-top: 16px;
-    min-height: 46px;
-    cursor: pointer;
-    transition: background .2s ease,
-                box-shadow .2s ease;
-}
-
-button:hover:not(:disabled) {
-    background: #1d70bf;
-    box-shadow: 0 4px 12px #2682d825;
-}
-
-button:active:not(:disabled) {
-    background: #195fa3;
-}
-
-button:focus-visible {
-    outline: 2px solid #2682d8;
-    outline-offset: 3px;
-}
-
-button:disabled {
-    opacity: .6;
-    cursor: not-allowed;
-    box-shadow: none;
-}
-
-/* ========================================
-   08. BOTÓN REENVIAR CÓDIGO
-======================================== */
-
-#resend {
-    background: #eaf2fa;
-    color: #245781;
-    margin-top: 10px;
-}
-
-#resend:hover:not(:disabled) {
-    background: #dceaf6;
-}
-
-/* ========================================
-   09. MENSAJES DE VERIFICACIÓN
-======================================== */
-
-#message {
-    font-size: 13px;
-    text-align: center;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-    margin-top: 16px;
-}
-
-#message:empty {
-    display: none;
-}
-
-/* ========================================
-   10. CONTROL DE ELEMENTOS OCULTOS
-======================================== */
-
 [hidden] {
     display: none !important;
 }
 
-/* ========================================
-   11. DISEÑO RESPONSIVE
-======================================== */
-
-@media (max-width: 480px) {
-
-    body {
-        padding: 16px;
-    }
-
-    main {
-        padding: 26px;
-        border-radius: 16px;
-    }
-
-    img {
-        width: 150px;
-        margin-bottom: 18px;
-    }
-
-    h1 {
-        font-size: 22px;
-    }
-
-    input,
-    button {
-        font-size: 16px;
-    }
-
+body {
+    margin: 0;
+    min-width: 280px;
+    font-family: "Segoe UI", Inter, Arial, sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
 }
 
-@media (max-width: 360px) {
-
-    main {
-        padding: 20px;
-    }
-
-    img {
-        width: 135px;
-    }
-
+button,
+input {
+    font: inherit;
 }
 
-/* ========================================
-   12. ACCESIBILIDAD
-======================================== */
+.login-layout {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: grid;
+    grid-template-columns: minmax(300px, 40%) minmax(0, 60%);
+}
+
+/* Panel institucional */
+
+.institutional-panel {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 36px;
+    min-width: 0;
+    padding: clamp(28px, 4vw, 58px);
+    color: var(--white);
+    background:
+        radial-gradient(ellipse at 95% 104%, #2a76b5 0%, transparent 56%),
+        linear-gradient(145deg, #071e39 0%, #0b315b 54%, #124e85 100%);
+    overflow: hidden;
+}
+
+.brand {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 19px;
+    width: min(205px, 100%);
+    min-height: 84px;
+    border-radius: 11px;
+    background: var(--white);
+}
+
+.brand img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 68px;
+    object-fit: contain;
+}
+
+.institutional-content {
+    max-width: 470px;
+    margin-block: auto;
+}
+
+.program-label {
+    display: inline-block;
+    margin-bottom: 15px;
+    color: #a9d7fa;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .035em;
+}
+
+.institutional-content h1 {
+    margin: 0 0 18px;
+    font-size: clamp(32px, 3.5vw, 49px);
+    line-height: 1.12;
+    font-weight: 700;
+    letter-spacing: -.025em;
+}
+
+.institutional-content > p {
+    margin: 0;
+    color: #d6e5f3;
+    font-size: 16px;
+    line-height: 1.7;
+    max-width: 420px;
+}
+
+.program-features {
+    display: grid;
+    gap: 13px;
+    margin: 30px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.program-features li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #e7f0fa;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.feature-icon {
+    width: 24px;
+    height: 24px;
+    flex: 0 0 24px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(185, 222, 250, .5);
+    border-radius: 50%;
+    color: #bde2fb;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.institutional-footer {
+    color: #b5cde2;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* Panel de acceso */
+
+.access-panel {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    padding: clamp(24px, 5vw, 72px);
+    background:
+        radial-gradient(ellipse at top right, #ffffff 0%, transparent 68%),
+        var(--surface);
+}
+
+.login-card {
+    width: min(100%, 480px);
+    min-width: 0;
+    padding: clamp(25px, 3.2vw, 42px);
+    background: var(--white);
+    border: 1px solid #e0e7ed;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(15, 41, 67, .065);
+}
+
+.login-header {
+    margin-bottom: 28px;
+}
+
+.login-header h2 {
+    margin: 0 0 11px;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--navy);
+    letter-spacing: -.025em;
+}
+
+.login-header p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+}
+
+#login {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.form-field label {
+    color: #34495e;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-field input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 52px;
+    padding: 13px 15px;
+    border: 1px solid #cad6e0;
+    border-radius: 7px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 15px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.form-field input::placeholder {
+    color: #8795a3;
+    opacity: 1;
+}
+
+.form-field input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(23, 103, 164, .13);
+}
+
+.form-field input:disabled,
+.form-field input[readonly] {
+    background: #f2f5f8;
+    color: #52677c;
+}
+
+#verification {
+    margin: 0;
+}
+
+#code {
+    text-align: center;
+    letter-spacing: .28em;
+    font-weight: 600;
+    font-size: 20px;
+    font-variant-numeric: tabular-nums;
+}
+
+#submit,
+#resend {
+    min-height: 48px;
+    width: 100%;
+    border-radius: 7px;
+    padding: 11px 16px;
+    font-size: 14px;
+    line-height: 1.4;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .15s ease, box-shadow .15s ease;
+}
+
+#submit {
+    background: var(--blue);
+    color: var(--white);
+    border: 1px solid var(--blue);
+}
+
+#submit:hover:not(:disabled) {
+    background: var(--blue-dark);
+    border-color: var(--blue-dark);
+}
+
+#resend {
+    background: var(--white);
+    border: 1px solid var(--line);
+    color: var(--blue-dark);
+}
+
+#resend:hover:not(:disabled) {
+    background: #eff6fc;
+    border-color: var(--blue);
+}
+
+#submit:focus-visible,
+#resend:focus-visible {
+    outline: 3px solid #83bce4;
+    outline-offset: 3px;
+}
+
+#submit:disabled,
+#resend:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+#message {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+}
+
+#message:empty {
+    margin: -18px 0 0;
+}
+
+.login-footer {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    margin-top: 22px;
+    padding-top: 19px;
+    border-top: 1px solid #e7edf2;
+    color: var(--muted);
+}
+
+.login-footer p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.security-icon {
+    position: relative;
+    display: block;
+    width: 15px;
+    height: 13px;
+    margin-top: 5px;
+    flex: 0 0 15px;
+    border: 1.5px solid #46749a;
+    border-radius: 3px;
+}
+
+.security-icon::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: -8px;
+    width: 6px;
+    height: 7px;
+    border: 1.5px solid #46749a;
+    border-bottom: 0;
+    border-radius: 5px 5px 0 0;
+}
+
+/* Adaptación a tabletas y teléfonos */
+
+@media (max-width: 850px) {
+    .login-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .institutional-panel {
+        padding: 25px clamp(22px, 6vw, 52px) 30px;
+        gap: 22px;
+    }
+
+    .brand {
+        width: 160px;
+        min-height: 65px;
+        padding: 10px 13px;
+    }
+
+    .brand img {
+        max-height: 50px;
+    }
+
+    .institutional-content h1 {
+        font-size: clamp(28px, 6vw, 36px);
+        margin-bottom: 10px;
+    }
+
+    .desktop-break {
+        display: none;
+    }
+
+    .institutional-content > p {
+        font-size: 14px;
+    }
+
+    .program-features,
+    .institutional-footer {
+        display: none;
+    }
+
+    .access-panel {
+        padding: 30px 20px 40px;
+        align-items: start;
+    }
+}
 
 @media (prefers-reduced-motion: reduce) {
-
-    * {
+    *,
+    *::before,
+    *::after {
         transition: none !important;
-        animation: none !important;
     }
-
 }

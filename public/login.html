@@ -1,69 +1,129 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b2d50">
 
-    <title>Acceso HUN</title>
+    <title>Acceso HUN | Programa de Piel Sana</title>
 
     <link rel="stylesheet" href="login.css">
 </head>
 
 <body>
 
-    <main>
+    <main class="login-layout">
 
-        <img src="Logo_hun.png" alt="Mascota HUN">
+        <!-- Panel institucional -->
+        <aside class="institutional-panel" aria-labelledby="program-title">
 
+            <div class="brand">
+                <img src="Logo_hun.png" alt="Hospital Universitario Nacional de Colombia">
+            </div>
 
-        <p>Acceso al dashboard PE-PR-06
-</p>
+            <div class="institutional-content">
 
-        <form id="login">
+                <span class="program-label">Clínica de Heridas / PE 1167</span>
 
-            <label for="email">Correo autorizado</label>
+                <h1 id="program-title">Programa de<br class="desktop-break"> Piel Sana</h1>
 
-            <input
-                id="email"
-                type="email"
-                autocomplete="email"
-                required
-            >
+                <p>
+                    Seguimiento de las estrategias de prevención de lesiones por presión
+                    y de la adherencia al paquete instruccional.
+                </p>
 
-            <div id="verification" hidden>
-
-                <label for="code">Codigo de verificacion</label>
-
-                <input
-                    id="code"
-                    inputmode="numeric"
-                    autocomplete="one-time-code"
-                    maxlength="6"
-                    pattern="[0-9]{6}"
-                >
+                <ul class="program-features">
+                    <li><span class="feature-icon" aria-hidden="true">✓</span> Acceso al dashboard PE-PR-06</li>
+                    <li><span class="feature-icon" aria-hidden="true">✓</span> Consulta de indicadores de autocontrol</li>
+                    <li><span class="feature-icon" aria-hidden="true">✓</span> Ingreso mediante código de verificación</li>
+                </ul>
 
             </div>
 
-            <button id="submit" type="submit">
-                Enviar codigo
-            </button>
+            <footer class="institutional-footer">
+                Hospital Universitario Nacional de Colombia
+            </footer>
 
-            <button id="resend" type="button" hidden>
-                Reenviar codigo
-            </button>
+        </aside>
 
-            <p id="message" role="status" aria-live="polite"></p>
+        <!-- Panel de acceso -->
+        <section class="access-panel" aria-labelledby="login-title">
 
-        </form>
+            <div class="login-card">
+
+                <header class="login-header">
+                    <h2 id="login-title">Iniciar sesión</h2>
+                    <p>
+                        Ingresa tu correo autorizado para recibir un código de verificación de seis dígitos.
+                    </p>
+                </header>
+
+                <!-- Se conservan los IDs utilizados por login.js -->
+                <form id="login">
+
+                    <div class="form-field">
+
+                        <label for="email">Correo autorizado</label>
+
+                        <input
+                            id="email"
+                            type="email"
+                            autocomplete="email"
+                            placeholder="nombre@hun.edu.co"
+                            required
+                        >
+
+                    </div>
+
+                    <div id="verification" hidden>
+
+                        <div class="form-field">
+
+                            <label for="code">Código de verificación</label>
+
+                            <input
+                                id="code"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                                maxlength="6"
+                                pattern="[0-9]{6}"
+                                placeholder="000000"
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <button id="submit" type="submit">
+                        Enviar código
+                    </button>
+
+                    <button id="resend" type="button" hidden>
+                        Reenviar código
+                    </button>
+
+                    <p id="message" role="status" aria-live="polite"></p>
+
+                </form>
+
+                <div class="login-footer">
+                    <span class="security-icon" aria-hidden="true"></span>
+                    <p>Acceso exclusivo para personal autorizado.</p>
+                </div>
+
+            </div>
+
+        </section>
 
     </main>
 
+    <!-- Mantener el archivo JavaScript de verificación existente -->
     <script src="login.js"></script>
 
 </body>
 
 </html>
+
 
 

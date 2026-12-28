@@ -173,10 +173,59 @@ const bradenLabels = {
     Total_Braden: 'Total riesgo LPP - Escala Braden'
 };
 
+// Respaldo de las etiquetas conocidas para no mostrar códigos si etiquetas.js no carga.
+const etiquetasRespaldo = {
+    "ID_Aplicacion": "Identificador",
+    "Tipo_Control": "Tipo de Control",
+    "Evaluador_Autocontrol": "Evaluador Autocontrol",
+    "Personal_Diligencia": "Personal que diligencia:",
+    "Valoracion_Riesgos": "Paquete Instruccional a Verificar: Valoración de Riesgos",
+    "Percepcion_Sensorial": "Percepción sensorial",
+    "Humedad": "Humedad",
+    "Actividad_Fisica": "Actividad física",
+    "Movilidad": "Movilidad",
+    "Nutricion": "Nutrición",
+    "Friccion": "Fricción y deslizamiento",
+    "Total_Braden": "Total riesgo LPP - Escala Braden",
+    "Criterio_N": "¿Está marcado en el tablero?",
+    "Criterio_O": "¿Está marcado en la manilla?",
+    "Criterio_P": "¿Está marcado en el formato de recibo y entrega de turno?",
+    "Criterio_Q": "¿Está marcado en la tarjeta de administración de medicamentos?",
+    "Criterio_R": "¿Cumple con la posición según el reloj de cambios posturales?",
+    "Criterio_S": "Motivo por el cual no cumple con los cambios posturales: Sedente en silla",
+    "Criterio_T": "Motivo por el cual no cumple con los cambios posturales: Cambia de posición de manera independiente",
+    "Criterio_U": "Motivo por el cual no cumple con los cambios posturales: No adherencia al paquete instruccional",
+    "Criterio_V": "Motivo por el cual no cumple con los cambios posturales: Deterioro hemodinámico",
+    "Criterio_W": "Motivo por el cual no cumple con los cambios posturales: Indicación médica",
+    "Criterio_X": "Motivo por el cual no cumple con los cambios posturales: Indicación quirúrgica",
+    "Criterio_Y": "Motivo por el cual no cumple con los cambios posturales: Otro",
+    "Criterio_Z": "¿Se mantiene la ropa de cama y/o del usuario limpia, seca y sin arrugas?",
+    "Criterio_AA": "¿El paciente está usando pañal?",
+    "Criterio_AB": "¿El uso de pañal está indicado en el paciente?",
+    "Criterio_AC": "Condiciones del pañal:",
+    "Criterio_AD": "¿Cuenta con apósitos multicapa en zona sacra y talocrural?",
+    "Criterio_AE": "Durante procedimiento quirúrgico ¿utilizan aditamentos liberadores de presión?",
+    "Criterio_AF": "¿Los profesionales tratantes le explicaron al paciente o familiar estrategias para evitar el riesgo de lesiones por presión?",
+    "Servicio": "Servicio homologado",
+    "Fecha_Auditoria": "Fecha de auditoría (no disponible)",
+    "Aplicacion_Contable": "Aplicación contable"
+};
+
 const labels = {
+    ...etiquetasRespaldo,
     ...(window.PE1167_LABELS || {}),
     ...bradenLabels
 };
+
+function nombreVariable(k, alternativa) {
+    const etiqueta = String(labels[k] ?? '').trim();
+    const respaldo = etiquetasRespaldo[k];
+    const nombre = (etiqueta && etiqueta !== k && !/^Criterio_[A-Z]+$/i.test(etiqueta))
+        ? etiqueta
+        : (respaldo || alternativa || k);
+    // Limpia el formato REDCap de los campos de selección múltiple.
+    return nombre.replace(/\s*\(choice=(.*?)\)$/, ': $1');
+}
 
 // ==========================================
 // 06. CRITERIOS DE ADHERENCIA PE-ID-01
@@ -272,12 +321,12 @@ function clasificarBraden(valor) {
     return n <= 12 ? 'alto' : n <= 14 ? 'moderado' : n <= 18 ? 'bajo' : 'sin';
 }
 
-// Paleta del mapa de calor HUN; verde añadido para distinguir «Sin riesgo».
+// Paleta solicitada para la clasificación de riesgo Braden.
 const nivelesBraden = [
-    { id: 'alto', nombre: 'Riesgo alto', rango: '6–12', color: '#EF7D30' },
-    { id: 'moderado', nombre: 'Riesgo moderado', rango: '13–14', color: '#A6A6A6' },
-    { id: 'bajo', nombre: 'Riesgo bajo', rango: '15–18', color: '#FFC000' },
-    { id: 'sin', nombre: 'Sin riesgo', rango: '19–23', color: '#70AD47' }
+    { id: 'alto', nombre: 'Riesgo alto', rango: '6–12', color: '#DC2626' },
+    { id: 'moderado', nombre: 'Riesgo moderado', rango: '13–14', color: '#EAB308' },
+    { id: 'bajo', nombre: 'Riesgo bajo', rango: '15–18', color: '#16A34A' },
+    { id: 'sin', nombre: 'Sin riesgo', rango: '19–23', color: '#9CA3AF' }
 ];
 
 const criteriosIdentificacion = [
@@ -289,20 +338,28 @@ const criteriosBarreras = [
     'Criterio_AE', 'Criterio_AF'
 ];
 
-// Etiquetas breves para lectura individual en gráficos compactos.
-const nombresCriterios = {
-    Criterio_N: 'Marcación en tablero',
-    Criterio_O: 'Identificación en manilla',
-    Criterio_P: 'Formato de recibo y entrega de turno',
-    Criterio_Q: 'Tarjeta de administración de medicamentos',
-    Criterio_R: 'Cambios posturales',
-    Criterio_Z: 'Ropa limpia, seca y sin arrugas',
-    Criterio_AD: 'Apósitos multicapa',
-    Criterio_AE: 'Aditamentos liberadores de presión',
-    Criterio_AF: 'Educación al paciente o familiar'
+// Subgrupos de los criterios existentes; no cambia la fórmula general.
+const criteriosHigiene = ['Criterio_Z'];
+const criteriosPrevencion = ['Criterio_AD', 'Criterio_AE', 'Criterio_AF'];
+
+// Las mismas definiciones alimentan las gráficas y las tablas.
+const vistasAdherencia = {
+    __barriers: criteriosBarreras,
+    __identification: criteriosIdentificacion,
+    __hygiene: criteriosHigiene,
+    __prevention: criteriosPrevencion,
+    __criteria_adherence: criteriosAdherencia
+};
+const vistasAdherenciaRiesgo = {
+    __criteria_risk: criteriosAdherencia,
+    __barriers_risk: criteriosBarreras,
+    __identification_risk: criteriosIdentificacion,
+    __postural_risk: ['Criterio_R'],
+    __hygiene_risk: criteriosHigiene,
+    __prevention_risk: criteriosPrevencion
 };
 
-const nombreCriterio = k => nombresCriterios[k] || labels[k] || k;
+const nombreCriterio = k => nombreVariable(k);
 const entero = n => n.toLocaleString('es-CO');
 const porcentajeTexto = p => p === null ? '—' :
     p.toLocaleString('es-CO', { maximumFractionDigits: 2 }) + '%';
@@ -387,7 +444,7 @@ function renderAdherenciaPorRiesgo(d, criterios = criteriosAdherencia) {
         </div>
         <div class="risk-matrix">${criterios.map(k => `
             <section class="risk-matrix-row">
-                <h4 title="${esc(labels[k] || nombreCriterio(k))}">${esc(nombreCriterio(k))}</h4>
+                <h4 title="${esc(nombreVariable(k))}">${esc(nombreCriterio(k))}</h4>
                 <div class="risk-matrix-cells">
                     ${nivelesBraden.map(nivel => {
                         const rr = resumen.grupos[nivel.id];
@@ -396,7 +453,7 @@ function renderAdherenciaPorRiesgo(d, criterios = criteriosAdherencia) {
                 </div>
             </section>`).join('')}
         </div>${notaBraden(resumen)}`;
-    return 'Los encabezados identifican el riesgo con la paleta del mapa HUN. Las donas conservan azul para cumplimiento y rojo para incumplimiento. Numerador: respuestas positivas; denominador: respuestas positivas y negativas válidas de ese criterio y grupo. ' + aclaracionBraden;
+    return 'Los encabezados identifican el riesgo con la paleta Braden: alto rojo, moderado amarillo, bajo verde y sin riesgo gris. Las donas conservan azul para cumplimiento y rojo para incumplimiento. Numerador: respuestas positivas; denominador: respuestas positivas y negativas válidas de ese criterio y grupo. ' + aclaracionBraden;
 }
 
 function renderRiesgoPorServicio(d) {
@@ -434,33 +491,21 @@ function tendenciaRiesgo(d) {
 }
 
 function renderAdherencia(items) {
-    $('visual').innerHTML = items.map(([nombre, a]) => `
-        <div class="service-row">
-
-            <div class="service-line">
-                <span>${esc(nombre)}</span>
-
-                <strong>
-                    ${formatoAdherencia(a)}
-                </strong>
-            </div>
-
-            <div class="service-track">
-                <div
-                    class="service-fill"
-                    style="width:${a.porcentaje ?? 0}%">
-                </div>
-            </div>
-
-            <small>
-                ${a.numerador} /
-                ${a.denominador} criterios evaluados
-                · ${a.excluidos} excluidos
-            </small>
-
-        </div>
-    `).join('') ||
-    '<div class="empty-state">Sin evaluaciones disponibles.</div>';
+    // Cada servicio conserva su propio denominador; no sumar porcentajes entre servicios.
+    $('visual').innerHTML = items.length
+        ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px">
+            ${items.map(([nombre, a]) => `
+                <article style="border:1px solid #dce5ed;border-radius:12px;padding:18px;min-width:0">
+                    <h4 style="margin:0 0 8px;color:#243b53;overflow-wrap:anywhere">${esc(nombre)}</h4>
+                    <p style="margin:0 0 12px;color:#52677c;font-weight:700">${esc(formatoAdherencia(a))}</p>
+                    ${contenidoTorta([
+                        ['Cumple', a.numerador, '#1683ad'],
+                        ['No cumple', a.incumplimientos, '#dc7777']
+                    ], { etiquetaTotal: 'Criterios evaluados', compacto: true })}
+                    <small style="display:block;margin-top:12px;color:#52677c">${entero(a.excluidos)} excluidos</small>
+                </article>`).join('')}
+        </div>`
+        : '<div class="empty-state">Sin evaluaciones disponibles.</div>';
 }
 
 // ==========================================
@@ -485,7 +530,7 @@ function renderAdherenciaDonas(items) {
                 const detalle = `${nombre}: ${fmt(a.numerador)} cumplen, ${fmt(a.incumplimientos)} no cumplen, ${fmt(a.denominador)} evaluados, ${fmt(a.excluidos)} excluidos`;
                 return `
                     <article class="donut-card" tabindex="0" aria-label="${esc(detalle)}">
-                        <h4>${esc(nombre)}</h4>
+                        <h4 style="white-space:normal;overflow-wrap:anywhere;height:auto;max-height:none;display:block;-webkit-line-clamp:unset;">${esc(nombre)}</h4>
                         <div class="donut-chart" style="background:${fondo}" role="img" aria-label="${esc(formatoAdherencia(a))}">
                             <div class="donut-center"><strong>${esc(resultado)}</strong><small>${pct === null ? 'Sin evaluaciones' : 'Adherencia'}</small></div>
                         </div>
@@ -864,6 +909,7 @@ const groups = {
         ['Total_Braden', 'Escala de Braden'],
         ['__adherence', 'Adherencia general PE-ID-01'],
         ['__criteria_adherence', 'Adherencia por criterio'],
+        ['__barriers_risk', 'Barreras de prevención según riesgo Braden'],
         ['__criteria_risk', 'Adherencia por criterio según categoría del riesgo']
     ],
 
@@ -905,6 +951,7 @@ const groups = {
     ],
 
     riesgo: [
+        ['Total_Braden', 'Total riesgo LPP - Escala Braden'],
         [
             'Percepcion_Sensorial',
             'Percepción sensorial'
@@ -928,39 +975,45 @@ const groups = {
         [
             'Friccion',
             'Fricción y deslizamiento'
-        ],
-        [
-            'Total_Braden',
-            'Total riesgo LPP - Escala Braden'
         ]
     ],
 
-    prevencion: [
-        ['__barriers', 'Barreras de prevención'],
-        ['__identification', 'Identificación del riesgo'],
-        ['__barriers_risk', 'Barreras de prevención según riesgo Braden'],
-        ...['N', 'O', 'P', 'Q'].map(k => [
-            'Criterio_' + k,
-            labels['Criterio_' + k] || nombreCriterio('Criterio_' + k)
-        ]),
-        ['Criterio_R', 'Cambios posturales · cumplimiento'],
+    identificacion: [
+        ['__identification', 'Cumplimiento de identificación'],
+        ['__identification_risk', 'Identificación según riesgo Braden'],
+        ['Criterio_N', nombreVariable('Criterio_N')],
+        ['Criterio_O', nombreVariable('Criterio_O')],
+        ['Criterio_P', nombreVariable('Criterio_P')],
+        ['Criterio_Q', nombreVariable('Criterio_Q')]
+    ],
+
+    postural: [
+        ['Criterio_R', nombreVariable('Criterio_R')],
         ['__postural_risk', 'Cambios posturales según riesgo Braden'],
-        ...[
-            ['S', 'Sedente en silla'],
-            ['T', 'Cambia de posición de manera independiente'],
-            ['U', 'No adherencia al paquete instruccional'],
-            ['V', 'Deterioro hemodinámico'],
-            ['W', 'Indicación médica'],
-            ['X', 'Indicación quirúrgica'],
-            ['Y', 'Otro motivo']
-        ].map(([k, motivo]) => [
-            'Criterio_' + k,
-            'Motivo de no cumplimiento postural: ' + motivo
-        ]),
-        ...['Z', 'AA', 'AB', 'AC', 'AD', 'AE', 'AF'].map(k => [
-            'Criterio_' + k,
-            labels['Criterio_' + k] || nombreCriterio('Criterio_' + k)
-        ])
+        ['Criterio_S', nombreVariable('Criterio_S')],
+        ['Criterio_T', nombreVariable('Criterio_T')],
+        ['Criterio_U', nombreVariable('Criterio_U')],
+        ['Criterio_V', nombreVariable('Criterio_V')],
+        ['Criterio_W', nombreVariable('Criterio_W')],
+        ['Criterio_X', nombreVariable('Criterio_X')],
+        ['Criterio_Y', nombreVariable('Criterio_Y')]
+    ],
+
+    higiene: [
+        ['__hygiene', 'Adherencia: ropa limpia, seca y sin arrugas'],
+        ['__hygiene_risk', 'Higiene según riesgo Braden'],
+        ['Criterio_Z', nombreVariable('Criterio_Z')],
+        ['Criterio_AA', nombreVariable('Criterio_AA')],
+        ['Criterio_AB', nombreVariable('Criterio_AB')],
+        ['Criterio_AC', nombreVariable('Criterio_AC')]
+    ],
+
+    prevencion: [
+        ['__prevention', 'Adherencia de prevención y cuidado'],
+        ['__prevention_risk', 'Prevención y cuidado según riesgo Braden'],
+        ['Criterio_AD', nombreVariable('Criterio_AD')],
+        ['Criterio_AE', nombreVariable('Criterio_AE')],
+        ['Criterio_AF', nombreVariable('Criterio_AF')]
     ],
 
     calidad: [
@@ -1176,66 +1229,92 @@ function rows(aplicarFechas = true) {
 }
 
 // ==========================================
-// 18. GRÁFICAS DE BARRAS
+// 18. GRÁFICAS DE TORTA
 // ==========================================
 
-function renderBars(items, showPct = false) {
+// Los colores de servicio coinciden con los de la tendencia mensual.
+// Los colores de riesgo siguen controlados por nivelesBraden.
+const coloresServiciosTorta = {
+    'Salas de Cirugía': '#ea580c',
+    'UCI': '#2563eb',
+    'Hospitalización': '#15803d'
+};
 
-    const total = items.reduce(
-        (s, x) => s + x[1],
-        0
-    );
+const paletaTorta = [
+    '#1683ad', '#8b5cf6', '#f59e0b', '#0f766e', '#db2777',
+    '#2563eb', '#a16207', '#65a30d', '#9333ea', '#c2410c',
+    '#0891b2', '#be123c', '#4f46e5', '#475569', '#059669',
+    '#a21caf', '#0369a1', '#b45309', '#7c3aed', '#84cc16'
+];
 
-    const max = Math.max(
-        1,
-        ...items.map(x => x[1])
-    );
+function colorTorta(label, indice) {
+    const texto = normalizarTexto(label);
+    if (Object.hasOwn(coloresServiciosTorta, label)) return coloresServiciosTorta[label];
+    if (['sin respuesta', 'sin puntaje', 'sin evaluaciones', 'sin dato', 'no aplica', 'n/a'].includes(texto)) return '#9CA3AF';
+    if (['yes', 'si', 'checked', 'check', 'cumple'].includes(texto)) return '#1683ad';
+    if (['no', 'unchecked', 'no cumple'].includes(texto)) return '#dc7777';
+    if (indice < paletaTorta.length) return paletaTorta[indice];
+    return `hsl(${Math.round(indice * 137.508) % 360} 65% 42%)`;
+}
 
-    $('visual').innerHTML = items.length
+function contenidoTorta(items, { etiquetaTotal = 'Total', compacto = false } = {}) {
+    // Las categorías no se eliminan, incluso si tienen valor cero.
+    const datos = items.map(([label, n, color], i) => ({
+        label: String(label),
+        n: Number.isFinite(n) && n >= 0 ? n : 0,
+        color: color || colorTorta(String(label), i)
+    }));
+    const total = datos.reduce((sum, item) => sum + item.n, 0);
+    let acumulado = 0;
+    const positivos = datos.filter(item => item.n > 0);
+    const paradas = positivos.map((item, i) => {
+        const inicio = acumulado;
+        acumulado += item.n / total * 100;
+        const fin = i === positivos.length - 1 ? 100 : acumulado;
+        return `${item.color} ${inicio}% ${fin}%`;
+    });
+    const fondo = total > 0
+        ? positivos.length === 1 ? positivos[0].color : `conic-gradient(${paradas.join(', ')})`
+        : '#e2e8f0';
+    const formatoPct = n => total
+        ? (100 * n / total).toLocaleString('es-CO', {
+            minimumFractionDigits: 1, maximumFractionDigits: 1
+        }) + '%'
+        : '—';
 
-        ? items.map(([label, n]) => `
+    const leyenda = datos.map(item => `
+        <li title="${esc(item.label)}: ${entero(item.n)} (${formatoPct(item.n)})"
+            style="display:grid;grid-template-columns:12px minmax(0,1fr) auto;align-items:start;gap:10px;padding:11px 0;border-bottom:1px solid #e8edf3">
+            <span aria-hidden="true" style="width:11px;height:11px;border-radius:3px;background:${item.color};margin-top:4px"></span>
+            <span style="color:#38536b;white-space:normal;overflow-wrap:anywhere;font-size:13px">${esc(item.label)}</span>
+            <span style="text-align:right;white-space:nowrap;color:#243b53;font-size:13px;font-weight:700">
+                ${entero(item.n)} <span style="color:#52677c;font-weight:500">· ${formatoPct(item.n)}</span>
+            </span>
+        </li>`).join('');
 
-            <div class="barrow">
+    const detalle = total
+        ? datos.map(item => `${item.label}: ${entero(item.n)}, ${formatoPct(item.n)}`).join('; ')
+        : 'Sin datos para esta selección';
 
-                <div
-                    class="barlabel"
-                    title="${esc(label)}">
-
-                    ${esc(label)}
-
-                </div>
-
-                <div class="track">
-
-                    <div
-                        class="fill ${
-                            label === 'Sin respuesta'
-                                ? 'empty'
-                                : ''
-                        }"
-                        style="width:${100 * n / max}%">
-                    </div>
-
-                </div>
-
-                <div class="barvalue">
-
-                    ${n}
-
-                    ${showPct && total
-                        ? ' · ' +
-                            (100 * n / total).toFixed(1) +
-                            '%'
-                        : ''
-                    }
-
-                </div>
-
+    return `<div class="pe1167-pie-layout" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:${compacto ? '16px' : '36px'};padding:12px 0">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:12px;flex:0 1 auto;min-width:0">
+            <div role="img" aria-label="${esc(detalle)}"
+                style="width:min(${compacto ? '164px' : '280px'},65vw);aspect-ratio:1;border-radius:50%;background:${fondo};outline:1px solid #e2e8f0;position:relative;display:grid;place-items:center">
+                ${total ? '' : '<span style="color:#52677c;font-size:12px;font-weight:600;text-align:center">Sin datos</span>'}
             </div>
+            <div style="text-align:center">
+                <strong style="display:block;font-size:24px;color:#243b53">${entero(total)}</strong>
+                <small style="color:#52677c">${esc(etiquetaTotal)}</small>
+            </div>
+        </div>
+        <ul aria-label="Categorías, cantidad y porcentaje" style="list-style:none;margin:0;padding:0;flex:1 1 ${compacto ? '160px' : '280px'};max-width:720px;min-width:0">
+            ${leyenda || '<li style="color:#52677c;font-size:13px">No hay registros para esta selección.</li>'}
+        </ul>
+    </div>`;
+}
 
-        `).join('')
-
-        : '<div class="empty-state">No hay registros para esta selección.</div>';
+function renderPie(items, { etiquetaTotal = 'Total' } = {}) {
+    $('visual').innerHTML = contenidoTorta(items, { etiquetaTotal });
 }
 
 // ==========================================
@@ -1279,7 +1358,7 @@ function render() {
     if (!datosOriginales.length) {
 
         advertencia =
-            'No se recibieron registros desde REDCap.';
+            'No se recibieron registros desde REDCap. Verifica la fuente que carga window.PE1167_DATA antes de app.js.';
 
     } else if (!registrosAutocontrol.length) {
 
@@ -1384,26 +1463,22 @@ function render() {
     // ADHERENCIA GENERAL
     // ======================================
 
-    if (key === '__barriers' || key === '__identification') {
-        const criterios = key === '__barriers' ? criteriosBarreras : criteriosIdentificacion;
+    if (Object.hasOwn(vistasAdherencia, key)) {
+        const criterios = vistasAdherencia[key];
         renderAdherenciaDonas(criterios.map(k => [
             nombreCriterio(k), calcularAdherencia(d, [k])
         ]));
         foot = nota + (key === '__identification'
             ? ' Se incluyen las cuatro verificaciones de identificación. La selección del paquete instruccional no equivale a cumplimiento.'
-            : ' Se incluyen las cinco medidas preventivas consideradas en la fórmula.');
+            : key === '__barriers'
+                ? ' Se incluyen las cinco medidas preventivas consideradas en la fórmula.'
+                : key === '__hygiene'
+                    ? ' El uso, la indicación y las condiciones del pañal se analizan por separado y no cambian la fórmula.'
+                    : '');
     }
 
-    else if (key === '__criteria_risk') {
-        foot = renderAdherenciaPorRiesgo(d);
-    }
-
-    else if (key === '__barriers_risk') {
-        foot = renderAdherenciaPorRiesgo(d, criteriosBarreras);
-    }
-
-    else if (key === '__postural_risk') {
-        foot = renderAdherenciaPorRiesgo(d, ['Criterio_R']);
+    else if (Object.hasOwn(vistasAdherenciaRiesgo, key)) {
+        foot = renderAdherenciaPorRiesgo(d, vistasAdherenciaRiesgo[key]);
     }
 
     else if (key === '__monthly_risk') {
@@ -1416,11 +1491,11 @@ function render() {
 
     else if (key === '__braden_quality') {
         const resumen = resumenBraden(d);
-        renderBars([
+        renderPie([
             ['Puntajes válidos', resumen.total],
             ['Sin puntaje', resumen.vacios],
             ['Puntajes inválidos', resumen.invalidos]
-        ], true);
+        ], { etiquetaTotal: 'Registros' });
         foot = 'Completitud del puntaje total de Braden. Se consideran válidos los puntajes enteros de 6 a 23; los demás se excluyen de las categorías de riesgo.';
     }
 
@@ -1439,18 +1514,6 @@ function render() {
     // ======================================
     // ADHERENCIA POR CRITERIO
     // ======================================
-
-    else if (key === '__criteria_adherence') {
-
-        renderAdherenciaDonas(
-            criteriosAdherencia.map(k => [
-                nombreCriterio(k),
-                calcularAdherencia(d, [k])
-            ])
-        );
-
-        foot = nota;
-    }
 
     // ======================================
     // ADHERENCIA MENSUAL - TENDENCIA
@@ -1528,7 +1591,7 @@ function render() {
 
     else if (key === '__compare_count') {
 
-        renderBars(
+        renderPie(
             services.map(s => [
                 s,
                 new Set(
@@ -1537,7 +1600,7 @@ function render() {
                         .filter(Boolean)
                 ).size
             ]),
-            true
+            { etiquetaTotal: 'Listas aplicadas' }
         );
 
         foot =
@@ -1550,7 +1613,7 @@ function render() {
 
     else if (key === '__compare_missing') {
 
-        renderBars(
+        renderPie(
             services.map(s => [
                 s,
                 d.filter(r => r.Servicio === s)
@@ -1560,7 +1623,8 @@ function render() {
                         ).length,
                         0
                     )
-            ])
+            ]),
+            { etiquetaTotal: 'Celdas vacías' }
         );
 
         foot =
@@ -1645,7 +1709,7 @@ function render() {
                             value="${esc(k)}"
                             ${k === chosen ? 'selected' : ''}>
 
-                            ${esc(labels[k] || k)}
+                            ${esc(nombreVariable(k))}
 
                         </option>
 
@@ -1738,7 +1802,7 @@ function render() {
 
             let items = counts(d, key);
 
-            renderBars(items, true);
+            renderPie(items);
         }
 
         foot =
@@ -1753,19 +1817,20 @@ function render() {
 
     else if (key === '__missing') {
 
-        renderBars(
+        renderPie(
             dataKeys.map(k => [
-                labels[k] || k,
+                nombreVariable(k),
                 d.filter(r =>
                     !String(r[k] ?? '').trim()
                 ).length
             ])
             .sort((a, b) => b[1] - a[1])
-            .slice(0, 20)
+            .slice(0, 20),
+            { etiquetaTotal: 'Celdas vacías mostradas' }
         );
 
         foot =
-            'Se muestran las 20 variables con mayor número de celdas vacías. Algunas preguntas pueden ser condicionales.';
+            'Se muestran las 20 variables con mayor número de celdas vacías. Los porcentajes se calculan sobre las celdas vacías de estas variables. Algunas preguntas pueden ser condicionales.';
     }
 
     // ======================================
@@ -1774,7 +1839,7 @@ function render() {
 
     else if (key === '__missingservice') {
 
-        renderBars(
+        renderPie(
             services.map(s => [
                 s,
                 d.filter(r => r.Servicio === s)
@@ -1784,7 +1849,8 @@ function render() {
                         ).length,
                         0
                     )
-            ])
+            ]),
+            { etiquetaTotal: 'Celdas vacías' }
         );
 
         foot =
@@ -1797,7 +1863,7 @@ function render() {
 
     else if (key === '__missingrows') {
 
-        renderBars(
+        renderPie(
             [
                 [
                     'Con campos vacíos',
@@ -1816,7 +1882,7 @@ function render() {
                     ).length
                 ]
             ],
-            true
+            { etiquetaTotal: 'Registros' }
         );
     }
 
@@ -1826,7 +1892,14 @@ function render() {
 
     else {
 
-        renderBars(counts(d, key), true);
+        renderPie(counts(d, key), { etiquetaTotal: 'Registros' });
+
+        if (['Criterio_S', 'Criterio_T', 'Criterio_U', 'Criterio_V', 'Criterio_W', 'Criterio_X', 'Criterio_Y'].includes(key)) {
+            foot = 'Distribución descriptiva de respuestas del motivo. Es una pregunta condicional; los registros vacíos o no aplicables no equivalen a incumplimiento.';
+        }
+        if (['Criterio_AA', 'Criterio_AB', 'Criterio_AC'].includes(key)) {
+            foot = 'Distribución descriptiva de respuestas. El uso de pañal, su indicación y sus condiciones no se incorporan automáticamente al cálculo de adherencia.';
+        }
 
         if (key === 'Servicio') {
 
@@ -1871,6 +1944,11 @@ function render() {
         '__monthly_apps': 'Listas aplicadas por mes · 2026–2027',
         '__barriers': 'Cumplimiento individual de las medidas preventivas',
         '__identification': 'Cumplimiento de la identificación del riesgo',
+        '__identification_risk': 'Identificación en las cuatro categorías de riesgo',
+        '__hygiene': 'Cumplimiento de higiene de la ropa de cama o del usuario',
+        '__hygiene_risk': 'Cumplimiento de higiene según riesgo Braden',
+        '__prevention': 'Cumplimiento de apósitos, aditamentos y educación',
+        '__prevention_risk': 'Prevención y cuidado según riesgo Braden',
         'Total_Braden': 'Distribución de registros según el puntaje total de Braden',
         '__criteria_risk': 'Cada criterio en las cuatro categorías de riesgo',
         '__barriers_risk': 'Medidas preventivas en las cuatro categorías de riesgo',
@@ -1907,15 +1985,11 @@ function render() {
     .map(r => {
 
         let value;
-        if (['__barriers', '__identification', '__criteria_risk', '__barriers_risk', '__postural_risk'].includes(key)) {
-            const criterios = ['__barriers', '__barriers_risk'].includes(key) ? criteriosBarreras :
-                key === '__identification' ? criteriosIdentificacion :
-                key === '__postural_risk' ? ['Criterio_R'] : criteriosAdherencia;
-            const a = calcularAdherencia([r], criterios);
-            value = formatoAdherencia(a);
-            if (['__criteria_risk', '__barriers_risk', '__postural_risk'].includes(key)) {
-                value = nombreBraden(r.Total_Braden) + ' · ' + value;
-            }
+        if (Object.hasOwn(vistasAdherencia, key) || Object.hasOwn(vistasAdherenciaRiesgo, key)) {
+            const porRiesgo = Object.hasOwn(vistasAdherenciaRiesgo, key);
+            const criterios = porRiesgo ? vistasAdherenciaRiesgo[key] : vistasAdherencia[key];
+            value = formatoAdherencia(calcularAdherencia([r], criterios));
+            if (porRiesgo) value = nombreBraden(r.Total_Braden) + ' · ' + value;
         } else if (['Total_Braden', '__monthly_risk', '__compare_risk', '__braden_quality'].includes(key)) {
             value = nombreBraden(r.Total_Braden);
             if (String(r.Total_Braden ?? '').trim()) value += ' · ' + String(r.Total_Braden) + ' puntos';
@@ -1986,13 +2060,24 @@ const titles = {
     ],
 
     riesgo: [
-        'Valoración del riesgo',
-        'Escala Braden y valoración de riesgos'
+        'Escala de Braden',
+        'Distribución del riesgo y las seis dimensiones de la escala'
     ],
-
+    identificacion: [
+        'Identificación del riesgo',
+        'Verificación de marcaciones y cumplimiento según Braden'
+    ],
+    postural: [
+        'Cambios posturales',
+        'Cumplimiento del reloj de cambios posturales y motivos de incumplimiento'
+    ],
+    higiene: [
+        'Higiene y control de humedad',
+        'Condiciones de la ropa de cama y del pañal'
+    ],
     prevencion: [
         'Prevención y cuidado',
-        'Medidas preventivas, cambios posturales y motivos de incumplimiento'
+        'Apósitos, aditamentos liberadores de presión y educación'
     ],
 
     calidad: [
@@ -2007,19 +2092,15 @@ const titles = {
 
 function setTab(t) {
 
-    // Compatibilidad con referencias anteriores a la pestaña postural.
-    if (t === 'postural') t = 'prevencion';
-
     if (!groups[t]) return;
 
     tab = t;
 
     document.querySelectorAll('[data-tab]').forEach(b => {
 
-        b.classList.toggle(
-            'active',
-            b.dataset.tab === t
-        );
+        b.classList.toggle('active', b.dataset.tab === t);
+        if (b.dataset.tab === t) b.setAttribute('aria-current', 'page');
+        else b.removeAttribute('aria-current');
     });
 
     $('sectiontitle').textContent = titles[t][0];
@@ -2029,7 +2110,7 @@ function setTab(t) {
     $('variable').innerHTML = groups[t].map(([k, l]) => `
 
         <option value="${esc(k)}">
-            ${esc(l || labels[k] || k)}
+            ${esc(k.startsWith('__') ? (l || k) : nombreVariable(k, l))}
         </option>
 
     `).join('');
@@ -2040,10 +2121,6 @@ function setTab(t) {
 // ==========================================
 // 23. EVENTOS DE NAVEGACIÓN
 // ==========================================
-
-// Quitar la pestaña independiente del menú existente, sin editar el HTML.
-// Los criterios y motivos se consultan dentro de Prevención y cuidado.
-document.querySelectorAll('[data-tab="postural"]').forEach(b => b.remove());
 
 document.querySelectorAll('[data-tab]').forEach(b => {
 
@@ -2177,7 +2254,7 @@ $('export').addEventListener('click', () => {
     // por los nombres descriptivos.
 
     const nombresColumnas = cols.map(k =>
-        encabezados[k] || labels[k] || k
+        k.startsWith('Criterio_') ? nombreVariable(k) : (encabezados[k] || nombreVariable(k))
     );
 
     // Construir el archivo CSV.
@@ -2261,49 +2338,6 @@ iniciarControl();
 refreshEvaluators();
 
 setTab('general');
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
